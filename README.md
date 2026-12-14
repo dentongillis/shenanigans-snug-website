@@ -5,7 +5,7 @@ Website for Shenanigan's Snug Irish Pub & Grill in Cave Creek, Arizona, with a p
 ## What's here
 
 - `index.html` holds the whole site: Home, Menu, Order online (coming soon), Events, Reservations, Private parties, Our story, Gallery, Visit and the Staff dashboard.
-- `img/` holds the logo and photos (the photos are from Mountain View Pub).
+- `img/` holds the logo (full-color and cream versions) and event flyers. Photos are linked from Unsplash until the Snug has its own.
 - `vendor/` holds jsPDF (makes the printable PDF calendar) and pdf.js (turns uploaded PDF flyers into images).
 - `AGENTS.md` is a detailed guide to the code for AI coding agents and developers.
 

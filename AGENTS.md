@@ -14,7 +14,7 @@ The audience for the code is non-developers (the owners), so user-facing copy an
 
 ```
 index.html              The entire site: HTML, CSS and JavaScript in one file (~1,200 lines)
-img/                    Logo (logo.png) and 20 food/bar photos (JPG, ~800px, from Mountain View Pub)
+img/                    logo.png (full-color, used on light backgrounds, flyers and the PDF), logo-cream.png (cream and brass, used on dark backgrounds), flyers/
 vendor/jspdf.umd.min.js jsPDF 2.5.1, vendored (used only for the Events PDF download)
 vendor/pdf.min.js       pdf.js 3.11.174 (+ pdf.worker.min.js), vendored; turns an uploaded PDF flyer into an image
 CALENDAR_AGENT.md       Detailed guide to the calendar, events and flyers
@@ -37,7 +37,9 @@ No `package.json`, no build step, no framework, no dependencies to install.
 Find sections by searching for their comment markers rather than by line number.
 
 ### 1. `<head>`
-Meta description, Open Graph tags, favicon, and Google Fonts (**Fraunces** for display, **Figtree** for body).
+Meta description, Open Graph tags, favicon, and Google Fonts (**Bodoni Moda** for display, **Hanken Grotesk** for body).
+
+Photos are hot-linked from Unsplash (free license) through `IMG(id, width)` in the script and full `images.unsplash.com` URLs in the HTML. Replace them with the Snug's own photos when they exist: put the files in `img/` and swap the URLs.
 
 ### 2. `<style>` (one stylesheet)
 - `:root` holds the design tokens (see "Design system").
@@ -160,17 +162,20 @@ Tokens in `:root`:
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--bottle` | `#0f3323` | Main dark green background |
-| `--cellar` | `#092116` | Darker green: header, staff bands, cart |
-| `--shamrock` | `#23a05a` | Logo green, accents, check marks |
-| `--paper` | `#f4ead3` | Cream "menu paper" sections |
-| `--ink` | `#16261c` | Text and buttons on paper |
-| `--amber` | `#f0a93b` | Primary action buttons, announcement bar |
-| `--cream` | `#f7f0df` | Text on green |
-| `--muted` | `#b9c9bd` | Secondary text on green |
-| `--display` / `--body` | Fraunces / Figtree | Headings / everything else |
+| `--deep` (alias `--bottle`) | `#0f211a` | Main deep green background |
+| `--deeper` (alias `--cellar`) | `#0a1712` | Header, footer, staff bands, cart |
+| `--moss` | `#173328` | Image placeholders, avatar |
+| `--brass` (aliases `--amber`, `--shamrock`) | `#c9a45c` | Primary buttons, rules, accents |
+| `--brass-2` | `#dfc188` | Brass on dark text, hovers |
+| `--brass-ink` | `#7d5e22` | Brass on parchment (prices, add-ons) |
+| `--parch` (alias `--paper`) | `#efe6d2` | Parchment "printed menu" sections |
+| `--parch-2` | `#f8f3e7` | Cards and form panels |
+| `--ink` | `#17221c` | Text and buttons on parchment |
+| `--ox` | `#8c2f27` | Sold out |
+| `--cream` / `--muted` | `#efe6d2` / `#a8b4ac` | Text on green |
+| `--display` / `--body` | Bodoni Moda / Hanken Grotesk | Headings / everything else |
 
-Look and feel: an Irish pub in the Arizona desert. Dark bottle-green "rooms" alternate with cream paper bands; pages open with a photo header (`.phead`, or `.hero` on Home); the menu reads like a printed menu with dotted price leaders. Buttons are pills (`.btn-amber`, `.btn-ghost`, `.btn-ink`, `.btn-line`, size `.btn-sm`). Keep the copy plain, short and friendly, in sentence case; buttons say exactly what they do ("Book a table", "Add to calendar").
+Look and feel: an upscale Irish snug in the Arizona desert. Deep green rooms lit by brass alternate with parchment bands that read like a printed menu. The home page opens on one full-screen photo with the name set very large in Bodoni; other pages open on a tall photo header (`.phead`). Full-bleed photo/text panels (`.split`, `.split.parch`, `.flip`) and a photo banner (`.banner`) pace the home page. Edges are crisp: 2px radius on buttons and photos, 4px on cards. Buttons are `.btn-amber` (brass), `.btn-ghost`, `.btn-ink`, `.btn-line`, size `.btn-sm`; text links use `.link`. The only automatic motion is the home hero's load-in, and it is off under reduced motion. Keep the copy plain, short and friendly, in sentence case; buttons say exactly what they do ("Book a table", "Add to calendar").
 
 ## Things that are hard-coded (update in every place)
 
@@ -186,7 +191,7 @@ Look and feel: an Irish pub in the Arizona desert. Dark bottle-green "rooms" alt
 - **The staff login is a screen lock, not data protection.** Clerk hides the dashboard until a staff member signs in, but the site has no server, so the page code is public and staff changes still save only in that browser. Real protection comes with the backend.
 - **Clerk hash routes:** Clerk's sign-in steps use hashes starting `#/` (for example `#/factor-one`). `route()` keeps those on the staff page; don't add page names starting with `/`.
 - **Forms and checkout send nothing.** Each shows a "This is a preview" note.
-- **Example content:** hours, events, story text and contact details are placeholders until the owners confirm them. Photos belong to Mountain View Pub.
+- **Example content:** hours, events, story text and contact details are placeholders until the owners confirm them. Photos are Unsplash stock images until the Snug has its own.
 - **README.md is out of date:** it says staff changes reset on reload, but menu, events and event types now persist per browser.
 - **Hash routing:** pages are `#name`, so they share one URL for SEO purposes and cannot have their own meta tags.
 - On phones, long event titles wrap tightly inside the month grid; the List view is the readable alternative.
