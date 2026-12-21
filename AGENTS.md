@@ -14,7 +14,7 @@ The audience for the code is non-developers (the owners), so user-facing copy an
 
 ```
 index.html              The entire site: HTML, CSS and JavaScript in one file (~1,200 lines)
-img/                    logo.png (full-color, used on light backgrounds, flyers and the PDF), logo-cream.png (cream and brass, used on dark backgrounds), flyers/
+img/                    logo.png (full-color, used on light backgrounds, flyers and the PDF), logo-cream.png (cream and brass, for dark backgrounds), logo-ink.png (deep green, for light backgrounds), flyers/
 vendor/jspdf.umd.min.js jsPDF 2.5.1, vendored (used only for the Events PDF download)
 vendor/pdf.min.js       pdf.js 3.11.174 (+ pdf.worker.min.js), vendored; turns an uploaded PDF flyer into an image
 CALENDAR_AGENT.md       Detailed guide to the calendar, events and flyers
@@ -37,7 +37,7 @@ No `package.json`, no build step, no framework, no dependencies to install.
 Find sections by searching for their comment markers rather than by line number.
 
 ### 1. `<head>`
-Meta description, Open Graph tags, favicon, and Google Fonts (**Bodoni Moda** for display, **Hanken Grotesk** for body).
+Meta description, Open Graph tags, favicon, and Google Fonts (**Instrument Serif** for display, **Geist** for body).
 
 Photos are hot-linked from Unsplash (free license) through `IMG(id, width)` in the script and full `images.unsplash.com` URLs in the HTML. Replace them with the Snug's own photos when they exist: put the files in `img/` and swap the URLs.
 
@@ -158,24 +158,23 @@ Rules to keep:
 
 ## Design system
 
-Tokens in `:root`:
+Tokens in `:root` (light pages) and `.dark` / `.cellar` (dark rooms: staff, "this week", footer). Components use `--bg`, `--fg`, `--muted` and `--line`, which each scope redefines, so the same component works on light or dark.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--deep` (alias `--bottle`) | `#0f211a` | Main deep green background |
-| `--deeper` (alias `--cellar`) | `#0a1712` | Header, footer, staff bands, cart |
-| `--moss` | `#173328` | Image placeholders, avatar |
-| `--brass` (aliases `--amber`, `--shamrock`) | `#c9a45c` | Primary buttons, rules, accents |
-| `--brass-2` | `#dfc188` | Brass on dark text, hovers |
-| `--brass-ink` | `#7d5e22` | Brass on parchment (prices, add-ons) |
-| `--parch` (alias `--paper`) | `#efe6d2` | Parchment "printed menu" sections |
-| `--parch-2` | `#f8f3e7` | Cards and form panels |
-| `--ink` | `#17221c` | Text and buttons on parchment |
-| `--ox` | `#8c2f27` | Sold out |
-| `--cream` / `--muted` | `#efe6d2` / `#a8b4ac` | Text on green |
-| `--display` / `--body` | Bodoni Moda / Hanken Grotesk | Headings / everything else |
+| `--bone` | `#f2ede3` | Page background |
+| `--card` (alias `--paper`) | `#fbf8f1` | Cards, menu page, form panels |
+| `--ink` | `#14231b` | Text on light |
+| `--green` (aliases `--bottle`, `--amber`) | `#1f3d2e` | Primary buttons, accents |
+| `--deep` (alias `--cellar`) | `#10241a` | Dark rooms, full-screen menu, footer |
+| `--ox` | `#7a2620` | Oxblood details: today marker, seal, prices in lists, sold out |
+| `--display` / `--body` | Instrument Serif / Geist | Headings / everything else |
 
-Look and feel: an upscale Irish snug in the Arizona desert. Deep green rooms lit by brass alternate with parchment bands that read like a printed menu. The home page opens on one full-screen photo with the name set very large in Bodoni; other pages open on a tall photo header (`.phead`). Full-bleed photo/text panels (`.split`, `.split.parch`, `.flip`) and a photo banner (`.banner`) pace the home page. Edges are crisp: 2px radius on buttons and photos, 4px on cards. Buttons are `.btn-amber` (brass), `.btn-ghost`, `.btn-ink`, `.btn-line`, size `.btn-sm`; text links use `.link`. The only automatic motion is the home hero's load-in, and it is off under reduced motion. Keep the copy plain, short and friendly, in sentence case; buttons say exactly what they do ("Book a table", "Add to calendar").
+Look and feel: a light, editorial Irish pub. Bone pages with deep green ink; photos sit in arched frames (`.arch`, `--arch` radius). Navigation is a full-screen overlay (`nav#nav`, opened by `#burger`, which shows "Menu"/"Close"); each link's `data-img` swaps the arched photo beside the links. The header shows today's open status (`[data-open-dot]`, `[data-open-text]`, updated by `status()` wherever they appear). Home: split hero (`.hx`) with an arched photo and the oxblood seal, an Eat/Drink/Listen trio (`.trio`), house favorites as an index list (`.fav` rows; on desktop the dish photo follows the pointer via `.favfloat`), a dark "this week" room (`.weekgrid`), a photo with a card set in it (`.party`), and the snug definition (`.story`). Inner pages open with `.pagehead` (title left, arched photo right). The Menu page has a sticky section list beside the dishes on desktop (`.menu-layout`), which becomes a horizontal chip row under 980px. Buttons are pills: `.btn-amber` (green), `.btn-ghost`, `.btn-ink`, `.btn-line`, size `.btn-sm`; text links use `.link`. Keep the copy plain, short and friendly, in sentence case.
+
+Note: the class `.ph` belongs to dish photos on the menu (`.item .ph`); don't reuse it for anything else.
+
+Previous designs are kept on branches: `backup-original-site` (the first live site) and `redesign` (the dark brass redesign).
 
 ## Things that are hard-coded (update in every place)
 
