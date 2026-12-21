@@ -1,0 +1,29 @@
+export type Opt = { label: string; price: number };
+export type MenuItem = {
+  id: number; menu: string; cat: string; note: string; name: string; desc: string;
+  addons: string; opts: Opt[]; img: string; out: boolean; online: boolean;
+};
+export type EventType = { id: string; name: string; color: string };
+export type PubEvent = { id: number; date: string; title: string; time: string; kind: string; note: string };
+export type Flyer = { id: number; img: string; title: string; date: string; time: string; end: string; endTime: string; note: string };
+export type DayHours = { open: string; close: string } | null;
+export type Settings = {
+  announcement: string; ordering: boolean; reservations: boolean; prepMinutes: number;
+  address: string; phone: string; email: string;
+  hours: DayHours[]; // index 0 = Sunday
+};
+export type OrderLine = { name: string; option: string; addons: string[]; note: string; qty: number; cents: number };
+export type Order = {
+  id: number; name: string; phone: string; pickup: string; pickupAt: string; items: OrderLine[];
+  subtotalCents: number; note: string; status: string; createdAt: string;
+};
+export type Reservation = {
+  id: number; date: string; time: string; guests: number; name: string; phone: string; note: string;
+  status: string; source: string; createdAt: string;
+};
+export type Inquiry = {
+  id: number; kind: 'party' | 'message'; name: string; email: string; phone: string; date: string;
+  guests: number | null; message: string; status: string; createdAt: string;
+};
+export type Notice = { id: number; kind: string; refId: number; title: string; body: string; read: boolean; createdAt: string };
+export type StaffMember = { userId: string; name: string; role: 'owner' | 'staff' };

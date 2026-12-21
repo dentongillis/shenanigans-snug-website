@@ -1,0 +1,119 @@
+import 'server-only';
+import { Pool } from 'pg';
+import { SEED_FLYERS, SEED_MENU, SEED_SETTINGS, SEED_TYPES, seedEvents } from './seed';
+
+type Row = Record<string, any>;
+type Client = { query: (sql: string, params?: unknown[]) => Promise<{ rows: Row[] }> };
+type Db = Client & { tx: <T>(fn: (c: Client) => Promise<T>) => Promise<T> };
+
+const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
+/** Previews and local runs work without setup, on a throwaway in-memory database. The live site never does. */
+export const TEMP_DB = !url && process.env.VERCEL_ENV !== 'production';
+
+export class NoDatabase extends Error {
+  constructor() { super('No database is connected'); }
+}
+
+const SCHEMA = `
+create table if not exists settings (id int primary key check (id = 1), data jsonb not null);
+create table if not exists menu_items (
+  id serial primary key, menu text not null, cat text not null, note text not null default '', name text not null,
+  descr text not null default '', addons text not null default '', opts jsonb not null, img text not null default '',
+  sold_out boolean not null default false, online boolean not null default false, sort int not null default 0);
+create table if not exists event_types (id text primary key, name text not null, color text not null, sort serial);
+create table if not exists events (
+  id serial primary key, date text not null, title text not null, time text not null default '',
+  kind text not null, note text not null default '');
+create index if not exists events_date on events (date);
+create table if not exists flyers (
+  id serial primary key, img text not null, title text not null, date text not null, time text not null default '',
+  end_date text not null default '', end_time text not null default '', note text not null default '');
+create table if not exists images (id text primary key, mime text not null, bytes bytea not null, created_at timestamptz not null default now());
+create table if not exists orders (
+  id serial primary key, token text not null unique, request_key text not null unique, name text not null, phone text not null, pickup text not null,
+  pickup_at timestamptz not null, items jsonb not null, subtotal_cents int not null, note text not null default '',
+  status text not null default 'new', created_at timestamptz not null default now());
+create table if not exists reservations (
+  id serial primary key, token text not null unique, date text not null, time text not null, guests int not null,
+  name text not null, phone text not null, note text not null default '', status text not null default 'requested',
+  source text not null default 'website', created_at timestamptz not null default now());
+create index if not exists reservations_date on reservations (date);
+create table if not exists inquiries (
+  id serial primary key, kind text not null, name text not null, email text not null default '', phone text not null default '',
+  date text not null default '', guests int, message text not null default '', status text not null default 'new',
+  created_at timestamptz not null default now());
+create table if not exists notifications (
+  id serial primary key, kind text not null, ref_id int not null, title text not null, body text not null default '',
+  read_at timestamptz, created_at timestamptz not null default now());
+create table if not exists staff (
+  user_id text primary key, name text not null, role text not null, created_at timestamptz not null default now());
+create table if not exists staff_invites (
+  id serial primary key, code_hash text not null unique, name text not null, role text not null,
+  expires_at timestamptz not null, used_at timestamptz);
+create table if not exists rate_hits (key text not null, at timestamptz not null default now());
+create index if not exists rate_hits_key on rate_hits (key, at);
+`;
+
+async function prepare(db: Db, exec: (sql: string) => Promise<unknown>) {
+  if (url) {
+    const { rows } = await db.query(`select to_regclass('public.settings') is not null as ok`);
+    if (rows[0].ok && (await db.query('select 1 from settings where id = 1')).rows.length) return;
+  }
+  await exec(SCHEMA);
+  await db.tx(async c => {
+    if (url) await c.query('select pg_advisory_xact_lock(727274)');
+    if ((await c.query('select 1 from settings where id = 1')).rows.length) return;
+    await c.query(`insert into menu_items (menu, cat, note, name, descr, addons, opts, img, online, sort)
+      select menu, cat, note, name, "desc", addons, opts, img, online, (ord * 10)::int
+      from jsonb_array_elements($1::jsonb) with ordinality as e(v, ord),
+      jsonb_to_record(v) as r(menu text, cat text, note text, name text, "desc" text, addons text, opts jsonb, img text, online boolean)
+      order by ord`, [JSON.stringify(SEED_MENU)]);
+    for (const t of SEED_TYPES) await c.query('insert into event_types (id, name, color) values ($1, $2, $3)', [t.id, t.name, t.color]);
+    await c.query(`insert into events (date, title, time, kind, note)
+      select date, title, time, kind, note from jsonb_to_recordset($1::jsonb) as r(date text, title text, time text, kind text, note text)`,
+      [JSON.stringify(seedEvents())]);
+    for (const f of SEED_FLYERS)
+      await c.query('insert into flyers (img, title, date, time, end_date, end_time, note) values ($1,$2,$3,$4,$5,$6,$7)',
+        [f.img, f.title, f.date, f.time, f.end, f.endTime, f.note]);
+    await c.query('insert into settings (id, data) values (1, $1::jsonb)', [JSON.stringify(SEED_SETTINGS)]);
+  });
+}
+
+async function connect(): Promise<Db> {
+  if (url) {
+    const pool = new Pool({ connectionString: url, max: 5, idleTimeoutMillis: 5000, connectionTimeoutMillis: 8000 });
+    pool.on('error', e => console.error('database pool', e.message));
+    const db: Db = {
+      query: (s, p) => pool.query(s, p as any[]),
+      async tx(fn) {
+        const c = await pool.connect();
+        try { await c.query('begin'); const r = await fn(c); await c.query('commit'); return r; }
+        catch (e) { await c.query('rollback').catch(() => {}); throw e; }
+        finally { c.release(); }
+      },
+    };
+    await prepare(db, s => db.tx(async c => { await c.query('select pg_advisory_xact_lock(727274)'); await c.query(s); }));
+    return db;
+  }
+  if (!TEMP_DB) throw new NoDatabase();
+  const { PGlite } = await import('@electric-sql/pglite');
+  const lite = new PGlite();
+  const db: Db = {
+    query: (s, p) => lite.query<Row>(s, p as any[]),
+    tx: fn => lite.transaction(t => fn({ query: (s, p) => t.query<Row>(s, p as any[]) })) as Promise<any>,
+  };
+  await prepare(db, s => lite.exec(s));
+  return db;
+}
+
+const g = globalThis as unknown as { snugDb?: Promise<Db> };
+export function db(): Promise<Db> {
+  if (!g.snugDb) {
+    g.snugDb = connect();
+    g.snugDb.catch(() => { g.snugDb = undefined; });
+  }
+  return g.snugDb;
+}
+export async function q(sql: string, params?: unknown[]): Promise<Row[]> {
+  return (await (await db()).query(sql, params)).rows;
+}

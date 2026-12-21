@@ -1,0 +1,1366 @@
+[
+ {
+  "menu": "Main Menu",
+  "cat": "Light Nibbles",
+  "note": "",
+  "name": "Chips & Salsa Flight",
+  "desc": "Homemade chips with fresh salsa, verde salsa and queso dip",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 16
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Light Nibbles",
+  "note": "",
+  "name": "Quesadilla",
+  "desc": "Stuffed with tender chicken or juicy carne asada for a satisfying starter accompanied by sour cream and salsa",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 18
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Light Nibbles",
+  "note": "",
+  "name": "Pub Cheese & Crackers",
+  "desc": "Artfully infused with horseradish or wine, and complemented by crispy crackers",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 15
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Light Nibbles",
+  "note": "",
+  "name": "Pub's Shrimp Ceviche",
+  "desc": "Fully cooked fresh shrimp drenched in our Signature Bloody Mary mix, avocado and cucumber, served with chips",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 18
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Light Nibbles",
+  "note": "",
+  "name": "Cocktail Shrimp",
+  "desc": "Cool and refreshing cocktail shrimp enhanced by our crafted homemade cocktail sauce",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 18
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Light Nibbles",
+  "note": "",
+  "name": "Cheese Crisp",
+  "desc": "Crisped flour tortilla, topped with melted mozzarella and bold cheddar cheese. Complemented by our homemade salsa",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 14
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Shareables",
+  "note": "",
+  "name": "Pub's Big Pretzel",
+  "desc": "Topped with garlic butter and parmesan, served with homemade Irish cheese sauce and spicy mustard",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 18
+   }
+  ],
+  "img": "/img/pretzel.jpg",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Shareables",
+  "note": "",
+  "name": "Blarney Bites",
+  "desc": "The Blarney Bites transforms traditional macaroni and cheese into crispy, golden bites",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 13
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Shareables",
+  "note": "",
+  "name": "Shrimp Buckets",
+  "desc": "Boiled in signature seasoning, chilled and ready to peel, served with homemade cocktail sauce and limes",
+  "addons": "",
+  "opts": [
+   {
+    "label": "Half Pound",
+    "price": 20
+   },
+   {
+    "label": "Full Pound",
+    "price": 27
+   }
+  ],
+  "img": "/img/bucket.jpg",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Shareables",
+  "note": "",
+  "name": "Irish Pub Nachos",
+  "desc": "Layers of our special Shepherd's Pie black Angus beef, seasoned beef, Irish cheddar, nacho cheese, and a medley of onions, bell peppers, and tomatoes, topped with the creamy white stuff",
+  "addons": "Add Jalapeños +$1.00",
+  "opts": [
+   {
+    "label": "",
+    "price": 19
+   }
+  ],
+  "img": "/img/nachos.jpg",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Shareables",
+  "note": "",
+  "name": "Fresh Cracklin' Pork Rhines",
+  "desc": "Get ready to snap, crackle, and pop! These house-made wonders are fried to golden-brown perfection and paired with hot buffalo sauce for a kick of flavor",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 11
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Shareables",
+  "note": "",
+  "name": "Battered Veggie Basket",
+  "desc": "A tasty mix of battered mushrooms, onion rings, zucchini, cheese sticks, and jalapeno poppers, served with marinara and ranch for a flavorful experience",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 16
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Shareables",
+  "note": "",
+  "name": "Jumbo Chefs Wings",
+  "desc": "Fluttered in your choice of sauce: Medium, Hot, BBQ, Sweet Golden BBQ, Garlic Parmesan, or Cajun Dry Rub",
+  "addons": "",
+  "opts": [
+   {
+    "label": "6 Wings",
+    "price": 13
+   },
+   {
+    "label": "12 Wings",
+    "price": 21
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Shareables",
+  "note": "",
+  "name": "The Snug's Classic Flatbreads",
+  "desc": "Our classic homemade flatbreads serve up a tantalizing treat you won't forget",
+  "addons": "",
+  "opts": [
+   {
+    "label": "Traditional Margherita",
+    "price": 16
+   },
+   {
+    "label": "Pub's Meaty BBQ – Chicken or Pulled Pork",
+    "price": 17
+   },
+   {
+    "label": "Patrick Pepperoni",
+    "price": 16
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Fresh Soup & Salad",
+  "note": "",
+  "name": "Strawberry Chicken Salad",
+  "desc": "Fresh spinach tossed in bacon dressing, topped with strawberries, blue cheese crumbles, and candied pecans",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 16
+   }
+  ],
+  "img": "/img/salad2.jpg",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Fresh Soup & Salad",
+  "note": "",
+  "name": "Caprese Salad",
+  "desc": "Fresh buffalo mozzarella cheese, tomatoes and basil drizzled balsamic reduction",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 14
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Fresh Soup & Salad",
+  "note": "",
+  "name": "Grilled Avocado Salad",
+  "desc": "Grilled avocado drizzled with balsamic reduction and topped with pickled onions, carrots & peppers",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 15
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Fresh Soup & Salad",
+  "note": "",
+  "name": "Wedge Salad",
+  "desc": "Fresh wedge accompanied by tomatoes, onions and bacon, served with blue cheese crumbles and drenched in ranch",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 14
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Fresh Soup & Salad",
+  "note": "",
+  "name": "Chicken Pasta Salad",
+  "desc": "Marinated chicken together with onions, bell peppers, craisins, tomatoes, cheese, bow tie pasta placed on top of iceberg greens",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 15
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Fresh Soup & Salad",
+  "note": "",
+  "name": "Party In Your Mouth",
+  "desc": "Chopped salad... iceberg, bell pepper, onion, craisins, tomato, cheese, boiled egg all tossed in homemade ranch dressing... every bite is a \"party!\"",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 15
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Fresh Soup & Salad",
+  "note": "",
+  "name": "Fajita Salad",
+  "desc": "Chicken, ground beef or carne asada with grilled peppers and onions. Topped with pico and salsa on the side",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 17
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Fresh Soup & Salad",
+  "note": "",
+  "name": "Pecan Chicken Salad",
+  "desc": "Homemade pecan chicken salad, elegantly served on a bed of lettuce, onion, and ripe tomato",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 16
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Fresh Soup & Salad",
+  "note": "",
+  "name": "Soup of the Day",
+  "desc": "(In Season Only) Ask your server for the Chef's flavor of the day",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 10
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Sandwiches",
+  "note": "Served with fries or potato chips",
+  "name": "Grilled Chicken",
+  "desc": "A marinated grilled chicken breast, cooked to perfection and served with a side of fresh garnish",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 17
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Sandwiches",
+  "note": "Served with fries or potato chips",
+  "name": "Pub's Signature Reuben",
+  "desc": "Cooked in Guinness, sliced and grilled with sauerkraut, Swiss cheese & 1000 Island, grilled marbled rye",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 19
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Sandwiches",
+  "note": "Served with fries or potato chips",
+  "name": "BLT",
+  "desc": "Hickory-smoked bacon, crisp lettuce, and fresh tomato, all perfectly layered on toasted white bread",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 16
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Sandwiches",
+  "note": "Served with fries or potato chips",
+  "name": "Irish Club",
+  "desc": "Turkey, ham, and bacon & tomato on a bed of crisp lettuce and creamy mayo",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 17
+   }
+  ],
+  "img": "/img/club.jpg",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Sandwiches",
+  "note": "Served with fries or potato chips",
+  "name": "Tuna Melt",
+  "desc": "Fresh tuna salad, grilled and smothered in melted American cheese for a flavorful and indulging treat",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 18
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Sandwiches",
+  "note": "Served with fries or potato chips",
+  "name": "Classic Grilled Cheese",
+  "desc": "On Texas toast",
+  "addons": "Add crispy bacon +$3.00; fresh tomato +$1.00; savory ham +$4.00",
+  "opts": [
+   {
+    "label": "",
+    "price": 13
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Sandwiches",
+  "note": "Served with fries or potato chips",
+  "name": "Fresh Wrap",
+  "desc": "Choice of turkey, chicken breast or ham, wrapped tightly with lettuce, tomato, onion and homemade chipotle mayo",
+  "addons": "Add Fresh Avocado +$2.00",
+  "opts": [
+   {
+    "label": "",
+    "price": 17
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Sandwiches",
+  "note": "Served with fries or potato chips",
+  "name": "Buffalo Chicken Wrap",
+  "desc": "Grilled chicken breast, tomatoes, lettuce, and spicy buffalo sauce, all wrapped in a tender flour tortilla",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 17
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Sandwiches",
+  "note": "Served with fries or potato chips",
+  "name": "Salmon Wrap",
+  "desc": "Grilled salmon, lettuce, and tomatoes, drizzled with homemade ranch, snuggled in a spinach wrap",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 19
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Sandwiches",
+  "note": "Served with fries or potato chips",
+  "name": "Prime Rib Sandwich",
+  "desc": "Onions, peppers, choice of cheese. Served with French Fries and Au Jus",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 19
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Sandwiches",
+  "note": "Served with fries or potato chips",
+  "name": "Hot Turkey",
+  "desc": "Grilled turkey, provolone, red onion, tomato and basil garlic mayo on a torta roll",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 17
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Pub Burgers",
+  "note": "Served with fries or potato chips",
+  "name": "Pub Burger",
+  "desc": "Wine-infused Black Angus beef, seasoned to perfection",
+  "addons": "Add cheese +$1.00; bacon +$3.00",
+  "opts": [
+   {
+    "label": "",
+    "price": 17
+   }
+  ],
+  "img": "/img/burger.jpg",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Pub Burgers",
+  "note": "Served with fries or potato chips",
+  "name": "Pub Mushroom Swiss Burger",
+  "desc": "Our Pub burger with grilled mushrooms, topped with swiss cheese",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 19
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Pub Burgers",
+  "note": "Served with fries or potato chips",
+  "name": "Pub's Patty Melt",
+  "desc": "Black Angus beef patty topped with Swiss cheese, sweet grilled onions, and 1000 Island sauce. Served on grilled marbled rye bread",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 18
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Pub Burgers",
+  "note": "Served with fries or potato chips",
+  "name": "Blarney Stacker Burger",
+  "desc": "Layers of flavor with cheddar cheese, crispy bacon, homemade BBQ sauce, and fried onions, atop a wine-infused Black Angus burger",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 19
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Pub Burgers",
+  "note": "Served with fries or potato chips",
+  "name": "Jalapeno Cream Cheese Burger",
+  "desc": "A spicey creamy Pub Burger topped with a grilled jalapeno and smothered with cream cheese",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 19
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Main Plates",
+  "note": "",
+  "name": "Shepherds Pie",
+  "desc": "Black Angus beef, carrot, pea and onion casserole, smothered with garlic mashed potatoes and topped with Irish Cheddar cheese served with roll",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 18
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Main Plates",
+  "note": "",
+  "name": "Fish & Chips",
+  "desc": "Our famous Guinness battered cod served with Irish cut potato chips, homemade slaw and malted vinegar, tartar sauce upon request",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 20
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Main Plates",
+  "note": "",
+  "name": "Garlic Marinara Shrimp",
+  "desc": "Sautéed in garlic and drenched in homemade marinara, served with toast points",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 18
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Main Plates",
+  "note": "",
+  "name": "Stuffed Bell Peppers",
+  "desc": "Ground Angus Beef, onions, tomatoes snuggled in a fresh bell pepper and topped with homemade marinara sauce, sided with rice",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 18
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Main Plates",
+  "note": "",
+  "name": "Blackened Cod",
+  "desc": "Seasoned, blacked, sauteed Cod filet served with sauteed veggies of the day and rice",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 20
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Main Plates",
+  "note": "",
+  "name": "Coconut Shrimp",
+  "desc": "Butterflied shrimp tossed in fresh coconut coating, served with a pineapple jam and tamarind glaze",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 20
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Main Plates",
+  "note": "",
+  "name": "Steamed Clams or Mussels",
+  "desc": "Choice of fresh clams or mussels steamed in a white wine garlic broth or our homemade marinara sauce and shallots",
+  "addons": "Add Pasta +$4.00",
+  "opts": [
+   {
+    "label": "",
+    "price": 19
+   }
+  ],
+  "img": "/img/mussels.jpg",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Main Plates",
+  "note": "",
+  "name": "Pub's Pigs Wings",
+  "desc": "Meaty pig's wings (3) cooked to a tender pull and served with two chef's sauces, bourbon & teriyaki",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 19
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Main Plates",
+  "note": "",
+  "name": "Grilled Skewers",
+  "desc": "Two amazing skewers of chicken, shrimp, or veggies only, seasoned and grilled with veggies",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 18
+   }
+  ],
+  "img": "/img/skewers.jpg",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Main Plates",
+  "note": "",
+  "name": "Tilapia Tacos",
+  "desc": "Three sauteed Tilapia tacos, topped with a dab of homemade coleslaw, served street style on soft corn shells & limes",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 18
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Main Plates",
+  "note": "",
+  "name": "Grilled Chicken Tenders",
+  "desc": "Three juicy, grilled chicken tenders, served with chips",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 16
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Pub's Famous Smoked BBQ",
+  "note": "Served with fries, cowboy beans, coleslaw, and cornbread. Served seasonally.",
+  "name": "Ribs",
+  "desc": "Homemade BBQ sauce",
+  "addons": "",
+  "opts": [
+   {
+    "label": "Half Slab",
+    "price": 23
+   },
+   {
+    "label": "Full Slab",
+    "price": 41
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Pub's Famous Smoked BBQ",
+  "note": "Served with fries, cowboy beans, coleslaw, and cornbread. Served seasonally.",
+  "name": "Rib Tips",
+  "desc": "Smokey tender tips",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 19
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Pub's Famous Smoked BBQ",
+  "note": "Served with fries, cowboy beans, coleslaw, and cornbread. Served seasonally.",
+  "name": "Chicken",
+  "desc": "Smoked",
+  "addons": "",
+  "opts": [
+   {
+    "label": "Half",
+    "price": 20
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Pub's Famous Smoked BBQ",
+  "note": "Served with fries, cowboy beans, coleslaw, and cornbread. Served seasonally.",
+  "name": "Brisket",
+  "desc": "Smoked, tender & flavorful",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 23
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Pub's Famous Smoked BBQ",
+  "note": "Served with fries, cowboy beans, coleslaw, and cornbread. Served seasonally.",
+  "name": "Pulled Pork",
+  "desc": "Piled high with homemade BBQ sauce on a brioche bun",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 18
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Pub's Famous Smoked BBQ",
+  "note": "Served with fries, cowboy beans, coleslaw, and cornbread. Served seasonally.",
+  "name": "Roundhouse",
+  "desc": "Bologna steak with grilled onions, coleslaw & homemade BBQ sauce on Texas toast",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 17
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Pub's Famous Smoked BBQ",
+  "note": "Served with fries, cowboy beans, coleslaw, and cornbread. Served seasonally.",
+  "name": "Combo Platter",
+  "desc": "Chicken, Tips, Ribs, Brisket, Smoke Bologna. Feeds up to 4+ people",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 63
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Pub's Famous Smoked BBQ",
+  "note": "Served with fries, cowboy beans, coleslaw, and cornbread. Served seasonally.",
+  "name": "Burnt Ends Mac 'n Cheese",
+  "desc": "Smokey burnt ends with creamy mac 'n Irish cheese and green chilies",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 18
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Sides",
+  "note": "",
+  "name": "French Fries",
+  "desc": "",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 6
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Sides",
+  "note": "",
+  "name": "Sweet Potato Fries",
+  "desc": "",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 7
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Sides",
+  "note": "",
+  "name": "Side Salad",
+  "desc": "",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 7
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Sides",
+  "note": "",
+  "name": "Slaw",
+  "desc": "",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 4
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Sides",
+  "note": "",
+  "name": "Hand Cut House Chips",
+  "desc": "",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 6
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Desserts",
+  "note": "",
+  "name": "Warm Buttercake",
+  "desc": "With ice cream",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 11
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Desserts",
+  "note": "",
+  "name": "Chocolate Mousse",
+  "desc": "",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 11
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Main Menu",
+  "cat": "Desserts",
+  "note": "",
+  "name": "Cheese Cake",
+  "desc": "",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 11
+   }
+  ],
+  "img": "",
+  "online": true
+ },
+ {
+  "menu": "Happy Hour (Mon–Fri 1–6 PM)",
+  "cat": "Happy Hour Food",
+  "note": "",
+  "name": "1/2 Pub Nachos",
+  "desc": "",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 8
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Happy Hour (Mon–Fri 1–6 PM)",
+  "cat": "Happy Hour Food",
+  "note": "",
+  "name": "Chef's Wings",
+  "desc": "Half dozen wings smothered in choice of: Medium, Hot, Mild, BBQ, Sweet Golden BBQ, Garlic Parmesan or Cajun dry rub",
+  "addons": "",
+  "opts": [
+   {
+    "label": "Half dozen",
+    "price": 11
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Happy Hour (Mon–Fri 1–6 PM)",
+  "cat": "Happy Hour Food",
+  "note": "",
+  "name": "Garlic Marinara Shrimp",
+  "desc": "Sautéed in garlic and drenched in homemade marinara, served with toast points",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 12
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Happy Hour (Mon–Fri 1–6 PM)",
+  "cat": "Happy Hour Food",
+  "note": "",
+  "name": "Battered Veggie Basket",
+  "desc": "Freshly battered and deep fried to crispy perfection",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 12
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Happy Hour (Mon–Fri 1–6 PM)",
+  "cat": "Happy Hour Food",
+  "note": "",
+  "name": "Dubliner Drunken Shrimp",
+  "desc": "Chef gets these shrimp drunk on white wine, Irish cheese and garlic and served with toast points",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 12
+   }
+  ],
+  "img": "/img/drunken.jpg",
+  "online": false
+ },
+ {
+  "menu": "Happy Hour (Mon–Fri 1–6 PM)",
+  "cat": "Happy Hour Food",
+  "note": "",
+  "name": "Irish Potato Skins",
+  "desc": "Home made, baked skins topped with Guinness corn beef, Irish Cheddar Cheese and Leprechaun cream sauce",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 10
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Happy Hour (Mon–Fri 1–6 PM)",
+  "cat": "Happy Hour Food",
+  "note": "",
+  "name": "The Snug's Classic Flatbreads",
+  "desc": "Our classic homemade flatbreads serve up a tantalizing treat you won't forget. Choice of Pub's Meaty BBQ (Chicken or Pulled Pork), Patrick Pepperoni, or Traditional Margherita",
+  "addons": "",
+  "opts": [
+   {
+    "label": "Choice of style",
+    "price": 12
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Happy Hour (Mon–Fri 1–6 PM)",
+  "cat": "Happy Hour Food",
+  "note": "",
+  "name": "Triple Shamrock Sliders",
+  "desc": "Hot roast beef and Swiss with au jus; ham or turkey with cheese, lettuce and tomato; pulled pork, coleslaw with BBQ sauce",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 12
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Happy Hour (Mon–Fri 1–6 PM)",
+  "cat": "Happy Hour Drinks",
+  "note": "",
+  "name": "20oz Domestic Drafts",
+  "desc": "",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 5
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Happy Hour (Mon–Fri 1–6 PM)",
+  "cat": "Happy Hour Drinks",
+  "note": "",
+  "name": "Frozen Margarita",
+  "desc": "",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 6
+   }
+  ],
+  "img": "/img/marg.jpg",
+  "online": false
+ },
+ {
+  "menu": "Happy Hour (Mon–Fri 1–6 PM)",
+  "cat": "Happy Hour Drinks",
+  "note": "",
+  "name": "Well Drinks",
+  "desc": "",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 6
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Happy Hour (Mon–Fri 1–6 PM)",
+  "cat": "Happy Hour Drinks",
+  "note": "",
+  "name": "House Tap Wine",
+  "desc": "Pine Ridge Chenin Blanc or OZV Red Blend",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 6
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Breakfast Libations",
+  "cat": "Breakfast Libations",
+  "note": "",
+  "name": "House Favorite Bloody Mary",
+  "desc": "Delicious homemade 13 ingredient bloody mary mix with your choice of well vodka, tequila, or whiskey",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 11
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Breakfast Libations",
+  "cat": "Breakfast Libations",
+  "note": "",
+  "name": "Sparkling Mimosa",
+  "desc": "Fresh orange juice and champagne just to wake you up and get you going",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 10
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Breakfast Libations",
+  "cat": "Breakfast Libations",
+  "note": "",
+  "name": "Irish Creme Coffee",
+  "desc": "Our family recipe Irish Creme along with our fresh brewed coffee. Something to tell grandma about!",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 10
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Breakfast Libations",
+  "cat": "Breakfast Libations",
+  "note": "",
+  "name": "Coffee, Tea, Milk",
+  "desc": "",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 4
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Breakfast Libations",
+  "cat": "Breakfast Libations",
+  "note": "",
+  "name": "Juice",
+  "desc": "",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 4
+   }
+  ],
+  "img": "",
+  "online": false
+ },
+ {
+  "menu": "Breakfast Libations",
+  "cat": "Breakfast Libations",
+  "note": "",
+  "name": "Chocolate Milk",
+  "desc": "",
+  "addons": "",
+  "opts": [
+   {
+    "label": "",
+    "price": 4
+   }
+  ],
+  "img": "",
+  "online": false
+ }
+]

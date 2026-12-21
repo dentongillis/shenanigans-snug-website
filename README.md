@@ -1,33 +1,29 @@
-# Shenanigan's Snug website (preview)
+# Shenanigan's Snug website
 
-Website for Shenanigan's Snug Irish Pub & Grill in Cave Creek, Arizona, with a preview of the staff dashboard.
+The public website and staff area for Shenanigan's Snug Irish Pub & Grill in Cave Creek, Arizona.
 
-## What's here
+- **Public site:** home, menu, online ordering for pickup, live music calendar, reservations, private parties, our story, gallery and visit.
+- **Staff area** at `/staff`: live orders, reservations, party requests and messages, notifications with sound, the events calendar and flyers, the menu, opening hours, contact details and who has access.
 
-- `index.html` holds the whole site: Home, Menu, Order online (coming soon), Events, Reservations, Private parties, Our story, Gallery, Visit and the Staff dashboard.
-- `img/` holds the logo and photos (the photos are from Mountain View Pub).
-- `vendor/` holds jsPDF (makes the printable PDF calendar) and pdf.js (turns uploaded PDF flyers into images).
-- `AGENTS.md` is a detailed guide to the code for AI coding agents and developers.
+## Going live, in order
 
-## Deploying
+Do these before merging to `main`. Every push to `main` updates the live site.
 
-There is no build step. On Vercel choose Framework Preset "Other" and leave the build command empty. Every push to `main` redeploys the site.
+1. **Connect a database.** In Vercel, open the project, choose Storage, then add Neon Postgres. This sets `DATABASE_URL`. The site creates its tables and loads the menu and calendar the first time it runs.
+2. **Pick a setup code.** In Vercel, open Settings, then Environment Variables, and add `STAFF_SETUP_CODE` with a private phrase of at least 12 characters.
+3. **Merge to `main`.**
+4. **Become the owner.** Open `/staff`, sign in, and enter the setup code. It works once. Everyone else joins with an invite code you create in Settings.
+5. **Fill in the real details** in Settings: street address, phone, email and hours. Check the calendar too, since most months hold example events.
 
-To try it locally, run `python3 -m http.server 8000` in this folder and open `http://localhost:8000`.
+Without a database, the live site still shows every page, but orders, reservations and messages are refused with a clear message, so nothing is lost silently.
 
-## Staff dashboard
+## Running it on a computer
 
-Open it from the "Staff sign-in" link in the footer. It has three tabs:
+`npm install`, then `npm run dev`, then open http://localhost:3000. It uses a temporary database that empties when it stops. `npm test` runs the checks for prices, hours and pickup times.
 
-- **Overview:** today's orders and requests, the announcement bar, and a sold-out list.
-- **Calendar:** add, edit and delete events, rename or recolor event types, and upload event flyers (photo or PDF) that flip to show their details on the Events page.
-- **Menu:** add, edit and delete dishes with prices, sizes, descriptions and photos, and mark dishes sold out.
+## Good to know
 
-## Not live yet
-
-- **Staff changes are saved only in the browser where they were made.** Menu, calendar, event type and flyer changes stay after a reload on that device, but other visitors don't see them. The announcement bar and the Overview counts reset on reload.
-- **The staff dashboard has no login.** Anyone who opens it can make changes, but only in their own browser.
-- **Orders, bookings, party requests and messages are not sent anywhere.** Online ordering shows a "coming soon" page; the working order page is hidden at `#order-preview`.
-- **Hours, events, address and phone are examples** until the owners confirm them.
-
-The next phase is a real backend so changes show for everyone: a Clerk staff login, a database, photo storage and Stripe payments. See `AGENTS.md` for details.
+- Guests pay at pickup. No card details are collected.
+- Guests see confirmations on a private page that updates by itself. No emails or texts are sent automatically; staff can text a guest with one tap.
+- Staff sign-in uses the pub's Clerk project in its development mode. Move Clerk to production mode and set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` to the `pk_live_` key when you are ready.
+- The photos are from Mountain View Pub.

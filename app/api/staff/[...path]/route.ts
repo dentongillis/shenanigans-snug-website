@@ -1,0 +1,204 @@
+import { flyerRow, loadEvents, loadFlyers, loadMenu, loadSettings, loadTypes, menuRow } from '@/lib/content';
+import { TEMP_DB, q } from '@/lib/db';
+import { HttpError, body, json, need, newToken, phone, route, sha, str } from '@/lib/http';
+import { claim, requireStaff, session } from '@/lib/staff-auth';
+import { addDays, azNow, isDate, isTime, toMins } from '@/lib/time';
+import type { DayHours, Settings } from '@/lib/types';
+import { randomInt } from 'node:crypto';
+
+type Ctx = { params: Promise<{ path: string[] }> };
+type Handler = (req: Request, id: number, raw: string) => Promise<unknown>;
+
+const STATUSES: Record<string, string[]> = {
+  orders: ['new', 'preparing', 'ready', 'completed', 'cancelled'],
+  reservations: ['requested', 'confirmed', 'seated', 'declined', 'cancelled', 'no_show'],
+  inquiries: ['new', 'handled'],
+};
+const NOTICE_KINDS: Record<string, string[]> = { orders: ['order'], reservations: ['reservation'], inquiries: ['party', 'message'] };
+
+async function setStatus(table: 'orders' | 'reservations' | 'inquiries', req: Request, id: number) {
+  const status = str((await body(req)).status, 20);
+  if (!STATUSES[table].includes(status)) throw new HttpError(422, 'Unknown status.');
+  const rows = await q(`update ${table} set status = $1 where id = $2 returning id`, [status, id]);
+  if (!rows.length) throw new HttpError(404, 'That entry no longer exists.');
+  // Acting on something counts as having seen its notification.
+  await q(`update notifications set read_at = now() where ref_id = $1 and read_at is null and kind in (${NOTICE_KINDS[table].map(k => `'${k}'`).join(',')})`, [id]);
+  return feed();
+}
+
+async function feed() {
+  const today = azNow().date;
+  const [settings, orders, reservations, inquiries, notices, unread] = await Promise.all([
+    loadSettings(),
+    q(`select id, name, phone, pickup, pickup_at as "pickupAt", items, subtotal_cents as "subtotalCents", note, status, created_at as "createdAt"
+       from orders where status in ('new','preparing','ready') or created_at > now() - interval '14 days' order by pickup_at, id limit 500`),
+    q(`select id, date, time, guests, name, phone, note, status, source, created_at as "createdAt"
+       from reservations where date >= $1 order by date, time, id limit 500`, [addDays(today, -7)]),
+    q(`select id, kind, name, email, phone, date, guests, message, status, created_at as "createdAt" from inquiries order by id desc limit 200`),
+    q(`select id, kind, ref_id as "refId", title, body, read_at is not null as read, created_at as "createdAt" from notifications order by id desc limit 40`),
+    q('select count(*)::int as n from notifications where read_at is null'),
+  ]);
+  return { settings, orders, reservations, inquiries, notices, unread: unread[0].n, today, preview: TEMP_DB };
+}
+
+const content = async () => ({ menu: await loadMenu(), events: await loadEvents(), types: await loadTypes(), flyers: await loadFlyers() });
+
+const okImage = (v: unknown) => { const s = str(v, 200); return /^\/(img\/[\w./-]+|api\/images\/[\w-]+)$/.test(s) && !s.includes('..') ? s : ''; };
+
+async function menuFields(req: Request) {
+  const b = await body(req);
+  const opts = (Array.isArray(b.opts) ? b.opts : []).slice(0, 8).map((o: any) => ({ label: str(o?.label, 80), price: typeof o?.price === 'number' ? Math.round(o.price * 100) / 100 : NaN }));
+  if (!opts.length || opts.some(o => !Number.isFinite(o.price) || o.price < 0 || o.price > 1000)) throw new HttpError(422, 'Enter a price from 0 to 1000 for every size.');
+  if (opts.length > 1 && opts.some(o => !o.label)) throw new HttpError(422, 'Name each size, such as Half and Full.');
+  return [need(b.menu, 80, 'Choose a menu.'), need(b.cat, 80, 'Choose a section.'), str(b.note, 200), need(b.name, 120, 'Enter the dish name.'),
+    str(b.desc, 600), str(b.addons, 300), JSON.stringify(opts), okImage(b.img), b.out === true, b.online === true];
+}
+async function eventFields(req: Request) {
+  const b = await body(req), date = str(b.date, 10), time = str(b.time, 5), kind = str(b.kind, 40);
+  if (!isDate(date)) throw new HttpError(422, 'Choose a date.');
+  if (time && !isTime(time)) throw new HttpError(422, 'Choose a time, or leave it empty for all day.');
+  if (!(await q('select 1 from event_types where id = $1', [kind])).length) throw new HttpError(422, 'Choose an event type.');
+  return { vals: [date, need(b.title, 120, 'Enter the event name.'), time, kind, str(b.note, 400)], weeks: Math.min(52, Math.max(1, Math.floor(Number(b.weeks) || 1))) };
+}
+async function flyerFields(req: Request) {
+  const b = await body(req), date = str(b.date, 10), end = str(b.end, 10), time = str(b.time, 5), endTime = str(b.endTime, 5), img = okImage(b.img);
+  if (!img) throw new HttpError(422, 'Add the flyer picture first.');
+  if (!isDate(date)) throw new HttpError(422, 'Choose the date of the event.');
+  if (end && (!isDate(end) || end < date)) throw new HttpError(422, 'The last day must be on or after the first day.');
+  if ((time && !isTime(time)) || (endTime && !isTime(endTime))) throw new HttpError(422, 'Check the times.');
+  return [img, need(b.title, 120, 'Enter the event name.'), date, time, end, endTime, str(b.note, 800)];
+}
+function one<T>(rows: T[]) { if (!rows.length) throw new HttpError(404, 'That entry no longer exists.'); return rows[0]; }
+
+const H: Record<string, Handler> = {
+  'GET feed': feed,
+  'GET content': content,
+  'PATCH orders/:id': (req, id) => setStatus('orders', req, id),
+  'PATCH reservations/:id': (req, id) => setStatus('reservations', req, id),
+  'PATCH inquiries/:id': (req, id) => setStatus('inquiries', req, id),
+  'POST reservations': async req => {
+    const b = await body(req), date = str(b.date, 10), time = str(b.time, 5), guests = Number(b.guests);
+    if (!isDate(date) || !isTime(time)) throw new HttpError(422, 'Choose a date and time.');
+    if (!Number.isInteger(guests) || guests < 1 || guests > 300) throw new HttpError(422, 'Enter the number of guests.');
+    await q(`insert into reservations (token, date, time, guests, name, phone, note, status, source) values ($1,$2,$3,$4,$5,$6,$7,'confirmed','staff')`,
+      [newToken(), date, time, guests, need(b.name, 80, 'Enter a name.'), str(b.phone, 30) ? phone(b.phone) : '', str(b.note, 400)]);
+    return feed();
+  },
+  'POST notifications': async req => {
+    const id = Number((await body(req)).id);
+    if (id) await q('update notifications set read_at = now() where id = $1 and read_at is null', [id]);
+    else await q('update notifications set read_at = now() where read_at is null');
+    return feed();
+  },
+  'PATCH settings': async req => {
+    const b = await body(req), cur = await loadSettings(), next: Settings = { ...cur };
+    if ('ordering' in b) next.ordering = b.ordering === true;
+    if ('reservations' in b) next.reservations = b.reservations === true;
+    if ('announcement' in b) next.announcement = str(b.announcement, 160);
+    if ('address' in b) next.address = str(b.address, 200);
+    if ('phone' in b) next.phone = str(b.phone, 30);
+    if ('email' in b) next.email = str(b.email, 200);
+    if ('prepMinutes' in b) {
+      const n = Number(b.prepMinutes);
+      if (!Number.isInteger(n) || n < 5 || n > 180) throw new HttpError(422, 'Enter a prep time from 5 to 180 minutes.');
+      next.prepMinutes = n;
+    }
+    if ('hours' in b) {
+      if (!Array.isArray(b.hours) || b.hours.length !== 7) throw new HttpError(422, 'Enter hours for every day.');
+      next.hours = b.hours.map((h: any): DayHours => {
+        if (h === null) return null;
+        if (!isTime(h?.open) || !isTime(h?.close) || toMins(h.open) >= toMins(h.close)) throw new HttpError(422, 'Closing time must be later than opening time, before midnight.');
+        return { open: h.open, close: h.close };
+      });
+    }
+    await q('update settings set data = $1::jsonb where id = 1', [JSON.stringify(next)]);
+    return feed();
+  },
+
+  'POST menu': async req => menuRow(one(await q(`insert into menu_items (menu, cat, note, name, descr, addons, opts, img, sold_out, online, sort)
+    values ($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10, coalesce((select max(sort) from menu_items where menu = $1 and cat = $2), (select max(sort) + 10 from menu_items), 0)) returning *`, await menuFields(req)))),
+  'PUT menu/:id': async (req, id) => menuRow(one(await q(`update menu_items set menu=$1, cat=$2, note=$3, name=$4, descr=$5, addons=$6, opts=$7::jsonb, img=$8, sold_out=$9, online=$10 where id=$11 returning *`, [...await menuFields(req), id]))),
+  'PATCH menu/:id': async (req, id) => {
+    const b = await body(req);
+    return menuRow(one(await q('update menu_items set sold_out = coalesce($1, sold_out), online = coalesce($2, online) where id = $3 returning *',
+      [typeof b.out === 'boolean' ? b.out : null, typeof b.online === 'boolean' ? b.online : null, id])));
+  },
+  'DELETE menu/:id': async (_r, id) => { await q('delete from menu_items where id = $1', [id]); return { ok: true }; },
+
+  'POST events': async req => {
+    const { vals, weeks } = await eventFields(req);
+    for (let i = 0; i < weeks; i++) await q('insert into events (date, title, time, kind, note) values ($1,$2,$3,$4,$5)', [addDays(vals[0], i * 7), ...vals.slice(1)]);
+    return loadEvents();
+  },
+  'PUT events/:id': async (req, id) => {
+    one(await q('update events set date=$1, title=$2, time=$3, kind=$4, note=$5 where id=$6 returning id', [...(await eventFields(req)).vals, id]));
+    return loadEvents();
+  },
+  'DELETE events/:id': async (_r, id) => { await q('delete from events where id = $1', [id]); return loadEvents(); },
+
+  'POST types': async req => {
+    const b = await body(req);
+    await q('insert into event_types (id, name, color) values ($1, $2, $3)', ['t' + newToken().slice(0, 8), need(b.name, 40, 'Enter a name.'), color(b.color)]);
+    return loadTypes();
+  },
+  'PUT types/:id': async (req, _id, raw) => {
+    const b = await body(req);
+    one(await q('update event_types set name = $1, color = $2 where id = $3 returning id', [need(b.name, 40, 'Enter a name.'), color(b.color), raw]));
+    return loadTypes();
+  },
+  'DELETE types/:id': async (_r, _id, raw) => {
+    if ((await q('select 1 from events where kind = $1 limit 1', [raw])).length) throw new HttpError(409, 'Events still use this type. Change or delete those events first.');
+    await q('delete from event_types where id = $1', [raw]);
+    return loadTypes();
+  },
+
+  'POST flyers': async req => flyerRow(one(await q('insert into flyers (img, title, date, time, end_date, end_time, note) values ($1,$2,$3,$4,$5,$6,$7) returning *', await flyerFields(req)))),
+  'PUT flyers/:id': async (req, id) => flyerRow(one(await q('update flyers set img=$1, title=$2, date=$3, time=$4, end_date=$5, end_time=$6, note=$7 where id=$8 returning *', [...await flyerFields(req), id]))),
+  'DELETE flyers/:id': async (_r, id) => { await q('delete from flyers where id = $1', [id]); return { ok: true }; },
+
+  'POST images': async req => {
+    const bytes = Buffer.from(await req.arrayBuffer());
+    if (bytes.length > 3_000_000) throw new HttpError(413, 'That picture is too large. Use one under 3 MB.');
+    if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) throw new HttpError(415, 'That file is not a picture we can use.');
+    const id = newToken();
+    await q(`insert into images (id, mime, bytes) values ($1, 'image/jpeg', $2)`, [id, bytes]);
+    return { url: `/api/images/${id}` };
+  },
+};
+const color = (v: unknown) => { const s = str(v, 7); if (!/^#[0-9a-f]{6}$/i.test(s)) throw new HttpError(422, 'Choose a color.'); return s; };
+
+const OWNER: Record<string, Handler> = {
+  'GET team': async () => ({
+    staff: await q(`select user_id as "userId", name, role from staff order by created_at`),
+    invites: await q(`select id, name, role, expires_at as "expiresAt" from staff_invites where used_at is null and expires_at > now() order by id desc`),
+  }),
+  'POST team': async req => {
+    const b = await body(req), name = need(b.name, 80, 'Enter their name.');
+    const code = Array.from({ length: 10 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[randomInt(31)]).join('');
+    await q(`insert into staff_invites (code_hash, name, role, expires_at) values ($1, $2, $3, now() + interval '7 days')`, [sha(code), name, b.role === 'owner' ? 'owner' : 'staff']);
+    return { code: `${code.slice(0, 5)}-${code.slice(5)}` };
+  },
+  'DELETE team/:id': async (req, id, raw) => {
+    if (/^\d+$/.test(raw)) await q('delete from staff_invites where id = $1 and used_at is null', [id]);
+    else {
+      if ((await requireStaff(req, true)).userId === raw) throw new HttpError(409, "You can't remove yourself. Ask another owner.");
+      await q('delete from staff where user_id = $1', [raw]);
+    }
+    return { ok: true };
+  },
+};
+
+const handle = route<Ctx>(async (req, { params }) => {
+  const path = (await params).path;
+  if (path.length === 1 && path[0] === 'session') {
+    if (req.method === 'POST') { const b = await body(req); await claim(req, need(b.code, 200, 'Enter your code.'), str(b.name, 80)); }
+    return json(await session(req));
+  }
+  const key = `${req.method} ${path[0]}${path.length === 2 ? '/:id' : ''}`;
+  const h = path.length <= 2 ? H[key] ?? OWNER[key] : undefined;
+  await requireStaff(req, key in OWNER);
+  if (!h) throw new HttpError(404, 'Not found.');
+  const raw = path[1] ?? '', id = /^\d{1,9}$/.test(raw) ? Number(raw) : 0;
+  return json(await h(req, id, raw));
+});
+export { handle as DELETE, handle as GET, handle as PATCH, handle as POST, handle as PUT };

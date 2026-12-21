@@ -1,0 +1,34 @@
+import type { NextConfig } from 'next';
+
+const config: NextConfig = {
+  serverExternalPackages: ['@electric-sql/pglite', 'pg'],
+  // The temporary preview database loads its .wasm/.data files at runtime, so they must ship with the functions.
+  outputFileTracingIncludes: {
+    '/*': ['./node_modules/@electric-sql/pglite/dist/*.{js,cjs,wasm,data}'],
+  },
+  async redirects() {
+    return [
+      { source: '/home', destination: '/', permanent: false },
+      { source: '/live-music', destination: '/events', permanent: false },
+      { source: '/book', destination: '/reservations', permanent: false },
+      { source: '/parties', destination: '/private-parties', permanent: false },
+      { source: '/about', destination: '/our-story', permanent: false },
+      { source: '/contact', destination: '/visit', permanent: false },
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
+      { source: '/img/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
+      { source: '/vendor/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, immutable' }] },
+    ];
+  },
+};
+export default config;
