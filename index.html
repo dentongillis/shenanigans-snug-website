@@ -209,12 +209,12 @@ section.band{padding-block:clamp(72px,10vw,140px)}
 .story p.big{font-family:var(--display);font-size:clamp(1.7rem,3.2vw,2.6rem);line-height:1.2;max-width:28ch;margin:26px auto 0}
 
 /* inner page headers: title left, arched photo right */
-.ph{padding-block:clamp(40px,6vw,80px) clamp(48px,6vw,88px);border-bottom:1px solid var(--line)}
-.ph .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(28px,6vw,96px);align-items:end}
-.ph h1{font-size:clamp(3.2rem,8vw,7.2rem);line-height:.95}
-.ph p{font-size:1.18rem;max-width:44ch;margin-top:22px;color:#33423a}
-.ph .arch{aspect-ratio:5/4;border-radius:var(--arch)}
-@media (max-width:860px){.ph .wrap{grid-template-columns:1fr}.ph .arch{order:-1;aspect-ratio:16/10}}
+.pagehead{padding-block:clamp(40px,6vw,80px) clamp(48px,6vw,88px);border-bottom:1px solid var(--line)}
+.pagehead .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(28px,6vw,96px);align-items:end}
+.pagehead h1{font-size:clamp(3.2rem,8vw,7.2rem);line-height:.95}
+.pagehead p{font-size:1.18rem;max-width:44ch;margin-top:22px;color:#33423a}
+.pagehead .arch{aspect-ratio:5/4;border-radius:var(--arch)}
+@media (max-width:860px){.pagehead .wrap{grid-template-columns:1fr}.pagehead .arch{order:-1;aspect-ratio:16/10}}
 
 /* menu: tabs, a sticky section list beside the dishes */
 .menu-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:56px;margin-top:36px;align-items:start}
@@ -676,7 +676,7 @@ body.ordering .mobilebar [data-vieworder]{display:inline-flex}
 
 <!-- ================= MENU ================= -->
 <div class="page" data-page="menu">
-  <section class="ph"><div class="wrap"><div><h1>The menu</h1><p>Irish favorites and American pub classics, made in house.</p><div class="cta"><a class="btn btn-amber" href="#order">Order online for pickup</a></div></div><div class="arch"><img src="https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=1100&q=70" alt="" loading="lazy"></div></div></section>
+  <section class="pagehead"><div class="wrap"><div><h1>The menu</h1><p>Irish favorites and American pub classics, made in house.</p><div class="cta"><a class="btn btn-amber" href="#order">Order online for pickup</a></div></div><div class="arch"><img src="https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=1100&q=70" alt="" loading="lazy"></div></div></section>
   <section class="band paper"><div class="wrap">
     <div class="tabs" role="tablist" data-tabs="menu"></div>
     <div class="menu-layout"><div class="chipbar"><button class="chipnav" type="button" data-chipnav="-1" aria-label="Show earlier sections">&#8249;</button><div class="chips" data-chips="menu"></div><button class="chipnav" type="button" data-chipnav="1" aria-label="Show more sections">&#8250;</button></div><div data-body="menu"></div></div>
@@ -685,13 +685,13 @@ body.ordering .mobilebar [data-vieworder]{display:inline-flex}
 
 <!-- ================= ORDER ================= -->
 <div class="page" data-page="order">
-  <section class="ph"><div class="wrap"><div><h1>Online ordering is coming soon</h1><p>We're putting the finishing touches on pickup orders. Until then, come in and we'll look after you at the bar.</p>
+  <section class="pagehead"><div class="wrap"><div><h1>Online ordering is coming soon</h1><p>We're putting the finishing touches on pickup orders. Until then, come in and we'll look after you at the bar.</p>
     <div class="cta"><a class="btn btn-amber" href="#menu">See the menu</a><a class="btn btn-ghost" href="#reservations">Book a table</a><a class="btn btn-ghost" href="#contact">Hours and location</a></div></div><div class="arch"><img src="https://images.unsplash.com/photo-1567234669003-dce7a7a88821?auto=format&fit=crop&w=1100&q=70" alt="" loading="lazy"></div></div></section>
 </div>
 
 <!-- Hidden for now: the working order page. Reach it at #order-preview. -->
 <div class="page" data-page="order-preview">
-  <section class="ph"><div class="wrap"><div><h1>Order online</h1><p>Pick your plates, choose a pickup time, and we'll have it ready at the bar.</p></div><div class="arch"><img src="https://images.unsplash.com/photo-1567234669003-dce7a7a88821?auto=format&fit=crop&w=1100&q=70" alt="" loading="lazy"></div></div></section>
+  <section class="pagehead"><div class="wrap"><div><h1>Order online</h1><p>Pick your plates, choose a pickup time, and we'll have it ready at the bar.</p></div><div class="arch"><img src="https://images.unsplash.com/photo-1567234669003-dce7a7a88821?auto=format&fit=crop&w=1100&q=70" alt="" loading="lazy"></div></div></section>
   <section class="band paper"><div class="wrap order-layout">
     <div>
       <div class="tabs" role="tablist" data-tabs="order"></div>
@@ -703,7 +703,7 @@ body.ordering .mobilebar [data-vieworder]{display:inline-flex}
 
 <!-- ================= EVENTS ================= -->
 <div class="page" data-page="events">
-  <section class="ph"><div class="wrap"><div><h1>Music, trivia and craic</h1><p>Live bands on the weekend, trivia midweek, and every big game on the screens.</p></div><div class="arch"><img src="https://images.unsplash.com/photo-1779278807185-6b7637d55c24?auto=format&fit=crop&w=1100&q=70" alt="" loading="lazy"></div></div></section>
+  <section class="pagehead"><div class="wrap"><div><h1>Music, trivia and craic</h1><p>Live bands on the weekend, trivia midweek, and every big game on the screens.</p></div><div class="arch"><img src="https://images.unsplash.com/photo-1779278807185-6b7637d55c24?auto=format&fit=crop&w=1100&q=70" alt="" loading="lazy"></div></div></section>
   <section class="band"><div class="wrap pubcal">
     <div class="cal-top"><button class="navb" id="pubPrev" type="button" aria-label="Previous month">&#8249;</button><h3 id="pubTitle"></h3><button class="navb" id="pubNext" type="button" aria-label="Next month">&#8250;</button>
       <div class="seg" role="group" aria-label="Choose a view"><button type="button" data-pmode="cal" aria-pressed="true">Calendar</button><button type="button" data-pmode="list" aria-pressed="false">List</button></div>
@@ -729,7 +729,7 @@ body.ordering .mobilebar [data-vieworder]{display:inline-flex}
 
 <!-- ================= RESERVATIONS ================= -->
 <div class="page" data-page="reservations">
-  <section class="ph"><div class="wrap"><div><h1>Book a table</h1><p>Tables for up to 8, any day we're open.</p></div><div class="arch"><img src="https://images.unsplash.com/photo-1536392706976-e486e2ba97af?auto=format&fit=crop&w=1100&q=70" alt="" loading="lazy"></div></div></section>
+  <section class="pagehead"><div class="wrap"><div><h1>Book a table</h1><p>Tables for up to 8, any day we're open.</p></div><div class="arch"><img src="https://images.unsplash.com/photo-1536392706976-e486e2ba97af?auto=format&fit=crop&w=1100&q=70" alt="" loading="lazy"></div></div></section>
   <section class="band paper"><div class="wrap feature">
     <div class="card">
       <h3>Reserve your spot</h3>
@@ -756,7 +756,7 @@ body.ordering .mobilebar [data-vieworder]{display:inline-flex}
 
 <!-- ================= PARTIES ================= -->
 <div class="page" data-page="parties">
-  <section class="ph"><div class="wrap"><div><h1>Private parties</h1><p>Birthdays, team nights, rehearsal dinners, wakes done right.</p></div><div class="arch"><img src="https://images.unsplash.com/photo-1778694277039-5cbf0b9a1fcf?auto=format&fit=crop&w=1100&q=70" alt="" loading="lazy"></div></div></section>
+  <section class="pagehead"><div class="wrap"><div><h1>Private parties</h1><p>Birthdays, team nights, rehearsal dinners, wakes done right.</p></div><div class="arch"><img src="https://images.unsplash.com/photo-1778694277039-5cbf0b9a1fcf?auto=format&fit=crop&w=1100&q=70" alt="" loading="lazy"></div></div></section>
   <section class="band paper"><div class="wrap feature">
     <div>
       <h2>Your party, our pub</h2>
@@ -784,7 +784,7 @@ body.ordering .mobilebar [data-vieworder]{display:inline-flex}
 
 <!-- ================= ABOUT ================= -->
 <div class="page" data-page="about">
-  <section class="ph"><div class="wrap"><div><h1>Our story</h1><p>From the family behind Mountain View Pub.</p></div><div class="arch"><img src="https://images.unsplash.com/photo-1725950236372-72efa8b96d25?auto=format&fit=crop&w=1100&q=70" alt="" loading="lazy"></div></div></section>
+  <section class="pagehead"><div class="wrap"><div><h1>Our story</h1><p>From the family behind Mountain View Pub.</p></div><div class="arch"><img src="https://images.unsplash.com/photo-1725950236372-72efa8b96d25?auto=format&fit=crop&w=1100&q=70" alt="" loading="lazy"></div></div></section>
   <section class="band"><div class="wrap feature">
     <div>
       <div class="defn"><div class="w">snug</div><div class="ph2">/snʌg/ noun, Irish</div><p>A small, cozy room tucked inside a pub, where the best conversations and the worst-kept secrets have always lived.</p></div>
@@ -806,13 +806,13 @@ body.ordering .mobilebar [data-vieworder]{display:inline-flex}
 
 <!-- ================= GALLERY ================= -->
 <div class="page" data-page="gallery">
-  <section class="ph"><div class="wrap"><div><h1>Gallery</h1><p>The look and feel of the Snug. Photos from our own room are coming soon.</p></div><div class="arch"><img src="https://images.unsplash.com/photo-1543007630-9710e4a00a20?auto=format&fit=crop&w=1100&q=70" alt="" loading="lazy"></div></div></section>
+  <section class="pagehead"><div class="wrap"><div><h1>Gallery</h1><p>The look and feel of the Snug. Photos from our own room are coming soon.</p></div><div class="arch"><img src="https://images.unsplash.com/photo-1543007630-9710e4a00a20?auto=format&fit=crop&w=1100&q=70" alt="" loading="lazy"></div></div></section>
   <section class="band"><div class="wrap"><div class="gal" id="gal"></div></div></section>
 </div>
 
 <!-- ================= CONTACT ================= -->
 <div class="page" data-page="contact">
-  <section class="ph"><div class="wrap"><div><h1>Find the Snug</h1><p>Cave Creek, Arizona.</p></div><div class="arch"><img src="https://images.unsplash.com/photo-1558210598-89ba75b1724e?auto=format&fit=crop&w=1100&q=70" alt="" loading="lazy"></div></div></section>
+  <section class="pagehead"><div class="wrap"><div><h1>Find the Snug</h1><p>Cave Creek, Arizona.</p></div><div class="arch"><img src="https://images.unsplash.com/photo-1558210598-89ba75b1724e?auto=format&fit=crop&w=1100&q=70" alt="" loading="lazy"></div></div></section>
   <section class="band"><div class="wrap">
     <div class="visit">
       <div><h3>Hours</h3><table><tbody>
