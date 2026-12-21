@@ -38,7 +38,7 @@
 html,body{overflow-x:clip}
 html{scroll-padding-top:96px}
 body{margin:0;background:var(--bone);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
-body:has(#nav.open){overflow:hidden}
+html:has(#nav.open),html:has(#nav.open) body{overflow:hidden}
 img{max-width:100%;display:block}
 a{color:inherit}
 h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1;margin:0;text-wrap:balance;letter-spacing:-.01em}
@@ -111,8 +111,7 @@ nav#nav.open{display:block;animation:navin .45s var(--ease) both}
 .nav-side .cta{margin-top:4px}
 .nav-side .btn-amber{background:var(--bone);color:var(--ink);border-color:var(--bone)}
 @media (max-width:900px){.nav-in{grid-template-columns:1fr;gap:34px}.nav-arch{display:none}nav#nav{padding-top:96px}}
-nav#nav .wrap{display:block}
-body:has(#nav.open) header.top{background:var(--deep);border-color:rgba(239,232,218,.14)}
+body:has(#nav.open) header.top{position:fixed;left:0;right:0;top:0;background:var(--deep);border-color:rgba(239,232,218,.14)}
 body:has(#nav.open) #burger{border-color:#efe8da;color:#efe8da}
 body:has(#nav.open) .top .logo,body:has(#nav.open) .top .today,body:has(#nav.open) .top .order-link,body:has(#nav.open) .top .book-link{visibility:hidden}
 
