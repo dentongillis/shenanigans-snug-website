@@ -18,7 +18,7 @@ export const POST = route(async req => {
   const message = party ? str(b.message, 2000) : need(b.message, 2000, 'Write a message first.');
   const [row] = await q(`insert into inquiries (kind, name, email, phone, date, guests, message, topic) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id`,
     [party ? 'party' : 'message', name, mail, tel, date, guests, message, str(b.topic, 80)]);
-  await notify(party ? 'party' : 'message', row.id, party ? `Party request from ${name}` : `Message from ${name}`,
+  await notify(party ? 'party' : 'message', row.id, party ? `Party request from ${name}` : `${b.topic === 'Jobs' ? 'Job application' : 'Message'} from ${name}`,
     party ? `${guests} guests, ${fmtDate(date)}` : message.slice(0, 120));
   return json({ ok: true }, 201);
 });

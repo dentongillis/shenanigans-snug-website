@@ -38,7 +38,7 @@ export function EventsView({ events, types, flyers, today }: { events: PubEvent[
   }
   return (
     <section className="dark events">
-      <div className="events-bar">
+      <div className="events-bar" id="calendar">
         <MonthNav view={view} set={v => { setView(v); setMsg(''); }} />
         <div className="seg" role="group" aria-label="Choose a view">
           <button type="button" aria-pressed={mode === 'cal'} onClick={() => setMode('cal')}>Calendar</button><button type="button" aria-pressed={mode === 'list'} onClick={() => setMode('list')}>List</button></div>

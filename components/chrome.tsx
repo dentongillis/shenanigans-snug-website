@@ -4,8 +4,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Logo } from './logo';
 
-const LEFT = [['/our-story', 'Our story'], ['/our-spaces', 'Our spaces'], ['/menu', 'Menu'], ['/menu?tab=happy-hour', 'Drinks']];
-const RIGHT = [['/events', 'Live music'], ['/contact', 'Contact'], ['/contact?topic=Jobs#message', 'Jobs']];
+const LEFT = [['/our-story', 'Our story'], ['/our-spaces', 'Our spaces'], ['/menu', 'Menu'], ['/events#calendar', 'Live music']];
+const RIGHT = [['/events', 'Events'], ['/contact', 'Contact']];
 
 export function Header({ announcement }: { announcement: string }) {
   const path = usePathname(), [open, setOpen] = useState(false), [state, setState] = useState<'top' | 'away' | 'back'>('top');
@@ -31,7 +31,7 @@ export function Header({ announcement }: { announcement: string }) {
       <header className={`top is-${open ? 'top' : state}${open ? ' menu-open' : ''}`}>
         <nav aria-label="Main">{LEFT.map(link)}</nav>
         <Link className="logo" href="/" aria-label="Shenanigan's Snug, home" onClick={() => setOpen(false)}><Logo /></Link>
-        <nav aria-label="More">{RIGHT.map(link)}<Link className="pill" href="/booking">Make a booking</Link></nav>
+        <nav aria-label="More">{RIGHT.map(link)}<Link className="pill" href="/booking" aria-current={path === '/booking' ? 'page' : undefined}>Make a booking</Link></nav>
         <button className="burger" type="button" aria-expanded={open} aria-controls="drawer" onClick={() => setOpen(!open)}>
           <span aria-hidden="true" /><span className="sr">{open ? 'Close menu' : 'Open menu'}</span>
         </button>

@@ -2,11 +2,12 @@
 
 The public website and staff area for Shenanigan's Snug Irish Pub & Grill in Cave Creek, Arizona.
 
-- **Public site:** home, our story, our spaces, menu, live music calendar and flyers, make a booking (tables and private events), contact with the newsletter, and online ordering (switched off until the kitchen is ready).
+- **Public site:** home, our story, our spaces, menu, live music calendar and flyers, make a booking (tables and private events), online ordering for pickup, contact with the newsletter, and jobs.
 - **Staff area** at `/staff`:
+  - **iPad view:** an always-on screen for the kitchen and bar, at `/staff?view=ipad`. Orders move from New to Being made to Ready with one tap, next to today's tables, events and sold out dishes. Set-up steps are in Settings.
   - **Today** and **Orders:** what needs doing now. Online ordering and table booking switch on and off here.
   - **Bookings:** table requests and private event inquiries.
-  - **Contacts:** the newsletter list (copy, download, remove) and messages.
+  - **Contacts:** the newsletter list (copy, download, remove), messages and job applications.
   - **Calendar:** events, event types and flyers.
   - **Menu:** dishes, prices, photos and sold out.
   - **Website:** the pop-up, the "opening soon" switch, our spaces and the announcement bar.
@@ -21,7 +22,7 @@ Do these before merging to `main`. Every push to `main` updates the live site.
 3. **Merge to `main`.**
 4. **Become the owner.** Open `/staff`, sign in, and enter the setup code. It works once. Everyone else joins with an invite code you create in Settings.
 5. **Fill in the real details** in Settings: street address, phone, email and hours. Check the calendar too, since most months hold example events.
-6. **On opening day**, open Website and switch off "Opening soon", then change or switch off the pop-up.
+6. **On opening day**, open Website and switch off "Opening soon". That also starts online ordering. Then change or switch off the pop-up.
 
 Without a database, the live site still shows every page, but orders, reservations and messages are refused with a clear message, so nothing is lost silently.
 
@@ -31,6 +32,7 @@ Without a database, the live site still shows every page, but orders, reservatio
 
 ## Good to know
 
+- Online ordering stays closed on the live site while "Opening soon" is on. Previews take practice orders.
 - Guests pay at pickup. No card details are collected.
 - Guests see confirmations on a private page that updates by itself. No emails or texts are sent automatically; staff can text a guest with one tap.
 - Staff sign-in uses the pub's Clerk project in its development mode. Move Clerk to production mode and set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` to the `pk_live_` key when you are ready.

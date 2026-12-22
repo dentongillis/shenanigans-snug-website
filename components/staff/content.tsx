@@ -3,14 +3,14 @@ import { useState } from 'react';
 import { MonthGrid, MonthNav, typeOf, ymOf } from '@/components/calendar';
 import { sections } from '@/components/menu-view';
 import { dollars } from '@/lib/order';
-import { fmtDate, fmtTime } from '@/lib/time';
+import { dowOf, fmtDate, fmtTime } from '@/lib/time';
 import type { EventType, Flyer, MenuItem, PubEvent } from '@/lib/types';
 import { useStaff } from './app';
 import { toJpeg } from './upload';
 
-export function DeleteBtn({ what, onDelete }: { what: string; onDelete: () => void }) {
+export function DeleteBtn({ what, label = 'Delete', onDelete }: { what: string; label?: string; onDelete: () => void }) {
   const [sure, setSure] = useState(false);
-  return <button type="button" className={`slink${sure ? ' bad' : ''}`} onBlur={() => setSure(false)} onClick={() => (sure ? onDelete() : setSure(true))}>{sure ? `Tap again to delete ${what}` : 'Delete'}</button>;
+  return <button type="button" className={`slink${sure ? ' bad' : ''}`} onBlur={() => setSure(false)} onClick={() => (sure ? onDelete() : setSure(true))}>{sure ? `Tap again to delete ${what}` : label}</button>;
 }
 export function Picture({ img, set, label, pdf }: { img: string; set: (u: string) => void; label: string; pdf?: boolean }) {
   const { api, say } = useStaff(), [busy, setBusy] = useState(false);
@@ -38,7 +38,7 @@ export function MenuPanel() {
     <>
       <div className="tools"><div className="segs" role="group" aria-label="Menu">{menus.map(m => <button key={m} type="button" aria-pressed={!find && m === tab} onClick={() => { setTab(m); setFind(''); }}>{m.replace(/ \(.*/, '')}</button>)}</div>
         <label className="find">Find a dish<input type="search" value={find} onChange={e => setFind(e.target.value)} /></label><button type="button" className="sbtn main" onClick={() => setEdit('new')}>Add a dish</button></div>
-      {out.length > 0 && <p className="alert soft">Sold out: {out.map(i => i.name).join(', ')}. Switch them back on when they return.</p>}
+      {out.length > 0 && <p className="alert soft">Sold out right now: {out.map(i => i.name).join(', ')}. Switch them back on when they return.</p>}
       {sections(shown).map(([cat, items]) => <section key={cat} className="sec"><header><h2>{cat}</h2></header><ul className="rows">{items.map(i => (
         <li key={i.id} className="row"><div className="who"><strong>{i.name}</strong><span>{i.opts.map(o => `${o.label ? o.label + ' ' : ''}${dollars(o.price)}`).join(', ')}{find && `, ${i.menu.replace(/ \(.*/, '')}`}</span></div>
           <label className="check"><input type="checkbox" checked={i.out} onChange={() => flip(i, 'out')} />Sold out</label><label className="check"><input type="checkbox" checked={i.online} onChange={() => flip(i, 'online')} />Order online</label>
@@ -74,6 +74,8 @@ function ItemForm({ item, menus, cats, tab, close, saved, gone }: { item: MenuIt
 }
 
 /* ---------- Calendar, event types and flyers ---------- */
+/** How many more of a weekly event come after this one. */
+const laterThan = (all: PubEvent[], e: PubEvent) => all.filter(x => x.title === e.title && x.date > e.date && dowOf(x.date) === dowOf(e.date)).length;
 export function CalendarPanel() {
   const { feed, content, setContent, act } = useStaff(), c = content!;
   const [view, setView] = useState(ymOf(feed.today)), [day, setDay] = useState(feed.today), [edit, setEdit] = useState<PubEvent | null>(null), [n, setN] = useState(0);
@@ -92,8 +94,10 @@ export function CalendarPanel() {
             <div className="grid2"><label>Date<input name="date" type="date" required defaultValue={edit?.date ?? day} /></label><label>Time (empty for all day)<input name="time" type="time" defaultValue={edit?.time} /></label></div>
             <label>Type<select name="kind" defaultValue={edit?.kind ?? c.types[0]?.id}>{c.types.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
             <label>Details (optional)<input name="note" maxLength={400} defaultValue={edit?.note} /></label>
+            {edit && laterThan(c.events, edit) > 0 && <label className="check"><input name="later" type="checkbox" />Change the {laterThan(c.events, edit)} later ones too</label>}
             {!edit && <label>Repeat every week for<select name="weeks" defaultValue="1"><option value="1">Just this once</option><option value="4">4 weeks</option><option value="8">8 weeks</option><option value="12">12 weeks</option><option value="26">26 weeks</option></select></label>}
             <div className="tools"><button className="sbtn main">{edit ? 'Save event' : 'Add to calendar'}</button>{edit && <button type="button" className="sbtn" onClick={() => setEdit(null)}>Go back without saving</button>}</div>
+            {edit && laterThan(c.events, edit) > 0 && <DeleteBtn label={`Delete this and the ${laterThan(c.events, edit)} later ones`} what="them all" onDelete={async () => events(await act('DELETE', `series/${edit.id}`, undefined, `${edit.title} is off the calendar`))} />}
           </form>
         </div>
       </div>

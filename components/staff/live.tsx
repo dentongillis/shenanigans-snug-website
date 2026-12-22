@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { money } from '@/lib/order';
 import { azNow, fmtDate, fmtTime } from '@/lib/time';
 import type { Inquiry, Order, Reservation } from '@/lib/types';
-import { useStaff } from './app';
+import { useStaff, type Tab } from './app';
 
 export function ago(iso: string) {
   const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60_000));
@@ -20,28 +20,40 @@ function useBusy() {
 
 /* ---------- Today ---------- */
 export function TodayPanel() {
-  const { feed, go, act } = useStaff();
+  const { feed, go, act, openPad, refresh } = useStaff();
   const open = feed.orders.filter(o => ['new', 'preparing', 'ready'].includes(o.status));
   const tables = feed.reservations.filter(r => r.date === feed.today && ['requested', 'confirmed', 'seated'].includes(r.status));
   const waiting = feed.reservations.filter(r => r.status === 'requested' && r.date > feed.today);
   const fresh = feed.inquiries.filter(i => i.status === 'new');
   const done = feed.orders.filter(o => o.status !== 'cancelled' && azNow(new Date(o.createdAt)).date === feed.today);
+  const guests = tables.reduce((n, r) => n + r.guests, 0), asks = feed.reservations.filter(r => r.status === 'requested' && r.date >= feed.today).length + fresh.filter(i => i.kind === 'party').length, notes = fresh.filter(i => i.kind === 'message').length;
+  const tile = (t: Tab, n: number, what: string, sub: string, hot = false) => <button type="button" className={hot && n ? 'hot' : ''} onClick={() => go(t)}><b>{n}</b><strong>{what}</strong><span>{sub}</span></button>;
   return (
     <>
+      <div className="tiles">
+        {tile('orders', open.length, open.length === 1 ? 'order in progress' : 'orders in progress', `${done.length} today, ${money(done.reduce((s, o) => s + o.subtotalCents, 0))} before tax`, open.some(o => o.status === 'new'))}
+        {tile('bookings', tables.length, tables.length === 1 ? 'table today' : 'tables today', `${guests} guest${guests === 1 ? '' : 's'}`)}
+        {tile('bookings', asks, asks === 1 ? 'booking to answer' : 'bookings to answer', 'Tables and private events', true)}
+        {tile('contacts', notes, notes === 1 ? 'new message' : 'new messages', 'Notes and job applications', true)}
+      </div>
       <div className="switches">
         {([['ordering', 'Online ordering'], ['reservations', 'Online table booking']] as const).map(([k, l]) => (
-          <label key={k} className="switch"><input type="checkbox" role="switch" checked={feed.settings[k]} onChange={e => act('PATCH', 'settings', { [k]: e.target.checked }, `${l} ${e.target.checked ? 'is on' : 'is paused'}`)} /><span><strong>{l}</strong>{feed.settings[k] ? 'On' : 'Paused'}</span></label>))}
-        <p className="tally">{done.length} online order{done.length === 1 ? '' : 's'} today, {money(done.reduce((s, o) => s + o.subtotalCents, 0))} before tax</p>
+          <label key={k} className="switch"><input type="checkbox" role="switch" checked={feed.settings[k]} onChange={e => act('PATCH', 'settings', { [k]: e.target.checked }, `${l} ${e.target.checked ? 'is on' : 'is paused'}`)} /><span><strong>{l}</strong>{!feed.settings[k] ? 'Paused' : k === 'ordering' && feed.settings.openingSoon && !feed.preview ? 'Ready: starts when you switch off “Opening soon” in Website' : 'On'}</span></label>))}
+        <button type="button" className="sbtn" onClick={openPad}>Open the iPad view</button>
       </div>
       <Section title="Orders in progress" more={() => go('orders')}>{open.length ? <div className="cards">{open.map(o => <OrderCard key={o.id} o={o} />)}</div> : <p>No orders waiting. New ones appear here on their own.</p>}</Section>
       <Section title="Tables today" more={() => go('bookings')}>{tables.length ? <ul className="rows">{tables.map(r => <TableRow key={r.id} r={r} />)}</ul> : <p>No reservations for today yet.</p>}</Section>
+      <div className="pair">
+        <Section title="On today" all="Open the calendar" more={() => go('calendar')}>{feed.onToday.length ? <ul className="rows">{feed.onToday.map(e => <li key={e.id} className="row"><i className="dot" style={{ background: e.color }} /><div className="who"><strong>{e.title}</strong><span>{fmtTime(e.time)}</span></div></li>)}</ul> : <p>Nothing on the calendar today.</p>}</Section>
+        <Section title="Sold out" all="Open the menu" more={() => go('menu')}>{feed.out.length ? <ul className="rows">{feed.out.map(i => <li key={i.id} className="row"><div className="who"><strong>{i.name}</strong></div><button type="button" className="sbtn" onClick={async () => { if (await act('PATCH', `menu/${i.id}`, { out: false }, `${i.name} is back on`)) refresh(); }}>Put it back on</button></li>)}</ul> : <p>Everything on the menu is available.</p>}</Section>
+      </div>
       {waiting.length > 0 && <Section title="Reservations waiting for an answer" more={() => go('bookings')}><ul className="rows">{waiting.map(r => <TableRow key={r.id} r={r} dated />)}</ul></Section>}
       {fresh.length > 0 && <Section title="New private events and messages" more={() => go(fresh[0].kind === 'party' ? 'bookings' : 'contacts')}><ul className="rows">{fresh.slice(0, 5).map(i => <InquiryRow key={i.id} i={i} />)}</ul></Section>}
     </>
   );
 }
-function Section({ title, more, children }: { title: string; more: () => void; children: React.ReactNode }) {
-  return <section className="sec"><header><h2>{title}</h2><button type="button" className="slink" onClick={more}>See all</button></header>{children}</section>;
+function Section({ title, more, all = 'See all', children }: { title: string; more: () => void; all?: string; children: React.ReactNode }) {
+  return <section className="sec"><header><h2>{title}</h2><button type="button" className="slink" onClick={more}>{all}</button></header>{children}</section>;
 }
 
 /* ---------- Orders ---------- */
@@ -74,7 +86,7 @@ export function OrdersPanel() {
         <section key={s}><h2>{ORDER_LABEL[s]} <span>{list.length}</span></h2>{list.map(o => <OrderCard key={o.id} o={o} />)}{!list.length && <p>{s === 'new' ? 'No new orders.' : s === 'preparing' ? 'Nothing being made.' : 'Nothing waiting for pickup.'}</p>}</section>); })}</div>
       <section className="sec"><header><h2>Finished in the last 14 days</h2></header>
         {past.length ? <div className="scroll"><table><thead><tr><th>Order</th><th>Name</th><th>Placed</th><th>Items</th><th>Subtotal</th><th>Status</th><th /></tr></thead><tbody>{past.map(o => { const at = azNow(new Date(o.createdAt)); return (
-          <tr key={o.id}><td>#{100 + o.id}</td><td>{o.name}</td><td>{fmtDate(at.date)}</td><td>{o.items.map(i => `${i.qty} ${i.name}`).join(', ')}</td><td>{money(o.subtotalCents)}</td><td>{ORDER_LABEL[o.status]}</td><td><button type="button" className="slink" disabled={!!busy} onClick={() => run('r', 'PATCH', `orders/${o.id}`, { status: 'ready' }, `Order #${100 + o.id} is open again`)}>Reopen</button></td></tr>); })}</tbody></table></div> : <p>Finished and cancelled orders are listed here.</p>}</section>
+          <tr key={o.id}><td data-l="Order">#{100 + o.id}</td><td data-l="Name">{o.name}</td><td data-l="Placed">{fmtDate(at.date)}</td><td data-l="Items">{o.items.map(i => `${i.qty} ${i.name}`).join(', ')}</td><td data-l="Subtotal">{money(o.subtotalCents)}</td><td data-l="Status">{ORDER_LABEL[o.status]}</td><td><button type="button" className="slink" disabled={!!busy} onClick={() => run('r', 'PATCH', `orders/${o.id}`, { status: 'ready' }, `Order #${100 + o.id} is open again`)}>Reopen</button></td></tr>); })}</tbody></table></div> : <p>Finished and cancelled orders are listed here.</p>}</section>
     </>
   );
 }
@@ -121,18 +133,18 @@ function ReservationsPanel() {
 /* ---------- Parties and messages ---------- */
 export function InquiryRow({ i }: { i: Inquiry }) {
   const { busy, run } = useBusy(), done = i.status === 'handled';
-  const subject = i.kind === 'party' ? `Your party at Shenanigan's Snug, ${fmtDate(i.date, true)}` : "Your message to Shenanigan's Snug";
+  const subject = i.kind === 'party' ? `Your party at Shenanigan's Snug, ${fmtDate(i.date, true)}` : i.topic === 'Jobs' ? "Working at Shenanigan's Snug" : "Your message to Shenanigan's Snug";
   return (
     <li className={`row s-${i.status}`}>
-      <div className="who"><strong>{i.kind === 'party' ? `${i.name}: party of ${i.guests}, ${fmtDate(i.date, true)}` : `${i.name}: message`}</strong><span>{i.email} <Phone p={i.phone} /></span>{i.topic && <em>{i.kind === 'party' ? 'Space: ' : 'About: '}{i.topic}</em>}{i.message && <p className="msg">{i.message}</p>}<small>{ago(i.createdAt)}</small></div>
+      <div className="who"><strong>{i.kind === 'party' ? `${i.name}: party of ${i.guests}, ${fmtDate(i.date, true)}` : `${i.name}: ${i.topic === 'Jobs' ? 'job application' : 'message'}`}</strong><span>{i.email} <Phone p={i.phone} /></span>{i.topic && i.topic !== 'Jobs' && <em>{i.kind === 'party' ? 'Space: ' : 'About: '}{i.topic}</em>}{i.message && <p className="msg">{i.message}</p>}<small>{ago(i.createdAt)}</small></div>
       <div className="acts"><a className="sbtn main" href={`mailto:${i.email}?subject=${encodeURIComponent(subject)}`}>Reply by email</a>
         <button className="sbtn" disabled={!!busy} onClick={() => run('s', 'PATCH', `inquiries/${i.id}`, { status: done ? 'new' : 'handled' }, done ? 'Moved back to new' : 'Marked as handled')}>{done ? 'Move back to new' : 'Mark handled'}</button></div>
     </li>
   );
 }
-export function InquiryList({ kind, empty }: { kind: Inquiry['kind']; empty: string }) {
+export function InquiryList({ match, empty }: { match: (i: Inquiry) => boolean; empty: string }) {
   const { feed } = useStaff();
-  return <>{(['new', 'handled'] as const).map(s => { const l = feed.inquiries.filter(i => i.kind === kind && i.status === s); return <section key={s} className="sec"><header><h2>{s === 'new' ? 'New' : 'Handled'}</h2></header>{l.length ? <ul className="rows">{l.map(i => <InquiryRow key={i.id} i={i} />)}</ul> : <p>{s === 'new' ? empty : 'Nothing handled yet.'}</p>}</section>; })}</>;
+  return <>{(['new', 'handled'] as const).map(s => { const l = feed.inquiries.filter(i => match(i) && i.status === s); return <section key={s} className="sec"><header><h2>{s === 'new' ? 'New' : 'Handled'}</h2></header>{l.length ? <ul className="rows">{l.map(i => <InquiryRow key={i.id} i={i} />)}</ul> : <p>{s === 'new' ? empty : 'Nothing handled yet.'}</p>}</section>; })}</>;
 }
 
 /* ---------- Bookings: tables and private events in one place ---------- */
@@ -142,7 +154,7 @@ export function BookingsPanel() {
   return (
     <>
       <div className="segs big" role="group" aria-label="Kind of booking"><button type="button" aria-pressed={show === 'tables'} onClick={() => setShow('tables')}>Tables</button><button type="button" aria-pressed={show === 'events'} onClick={() => setShow('events')}>Private events{waiting > 0 && ` (${waiting} new)`}</button></div>
-      {show === 'tables' ? <ReservationsPanel /> : <InquiryList kind="party" empty="No inquiries waiting. Private event requests from the booking page land here." />}
+      {show === 'tables' ? <ReservationsPanel /> : <InquiryList match={i => i.kind === 'party'} empty="No inquiries waiting. Private event requests from the booking page land here." />}
     </>
   );
 }

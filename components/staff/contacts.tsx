@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { azNow, fmtDate } from '@/lib/time';
-import type { Subscriber } from '@/lib/types';
+import type { Inquiry, Subscriber } from '@/lib/types';
 import { useStaff } from './app';
 import { DeleteBtn } from './content';
 import { InquiryList } from './live';
@@ -28,18 +28,21 @@ function Newsletter() {
         <button type="button" className="sbtn main" disabled={!list.length} onClick={csv}>Download the list</button></div>
       <p className="hint">Paste copied emails into the BCC line so guests can&apos;t see each other. Remove anyone who asks to come off the list.</p>
       {shown.length ? <div className="scroll"><table><thead><tr><th>Email</th><th>Name</th><th>Signed up</th><th>Where</th><th /></tr></thead><tbody>{shown.map(s => (
-        <tr key={s.id}><td><a href={`mailto:${s.email}`}>{s.email}</a></td><td>{s.name}</td><td>{fmtDate(day(s))}</td><td>{FROM[s.source] ?? s.source}</td><td><DeleteBtn what="them" onDelete={async () => { if (await act('DELETE', `subscribers/${s.id}`, undefined, `${s.email} is off the list`)) setList(list.filter(x => x.id !== s.id)); }} /></td></tr>))}</tbody></table></div>
+        <tr key={s.id}><td data-l="Email"><a href={`mailto:${s.email}`}>{s.email}</a></td><td data-l="Name">{s.name}</td><td data-l="Signed up">{fmtDate(day(s))}</td><td data-l="Where">{FROM[s.source] ?? s.source}</td><td><DeleteBtn what="them" onDelete={async () => { if (await act('DELETE', `subscribers/${s.id}`, undefined, `${s.email} is off the list`)) setList(list.filter(x => x.id !== s.id)); }} /></td></tr>))}</tbody></table></div>
         : <p>{find ? `Nobody matches “${find}”.` : 'Nobody has signed up yet. Sign-ups from the pop-up, the contact page and the bottom of the site land here.'}</p>}
     </>
   );
 }
 
+export const isJob = (i: Inquiry) => i.kind === 'message' && i.topic === 'Jobs', isNote = (i: Inquiry) => i.kind === 'message' && i.topic !== 'Jobs';
 export function ContactsPanel() {
-  const { feed } = useStaff(), waiting = feed.inquiries.filter(i => i.kind === 'message' && i.status === 'new').length, [show, setShow] = useState<'news' | 'msgs'>(waiting ? 'msgs' : 'news');
+  const { feed } = useStaff(), fresh = feed.inquiries.filter(i => i.status === 'new'), notes = fresh.filter(isNote).length, jobs = fresh.filter(isJob).length;
+  const [show, setShow] = useState<'msgs' | 'jobs' | 'news'>(notes ? 'msgs' : jobs ? 'jobs' : 'news');
+  const seg = (k: typeof show, label: string, n = 0) => <button type="button" aria-pressed={show === k} onClick={() => setShow(k)}>{label}{n > 0 && ` (${n} new)`}</button>;
   return (
     <>
-      <div className="segs big" role="group" aria-label="Kind of contact"><button type="button" aria-pressed={show === 'news'} onClick={() => setShow('news')}>Newsletter list</button><button type="button" aria-pressed={show === 'msgs'} onClick={() => setShow('msgs')}>Messages{waiting > 0 && ` (${waiting} new)`}</button></div>
-      {show === 'news' ? <Newsletter /> : <InquiryList kind="message" empty="No messages waiting. Notes from the contact page land here." />}
+      <div className="segs big" role="group" aria-label="Kind of contact">{seg('msgs', 'Messages', notes)}{seg('jobs', 'Job applications', jobs)}{seg('news', 'Newsletter list')}</div>
+      {show === 'news' ? <Newsletter /> : show === 'jobs' ? <InquiryList key="jobs" match={isJob} empty="No applications waiting. People who apply on the Jobs page land here." /> : <InquiryList key="msgs" match={isNote} empty="No messages waiting. Notes from the contact page land here." />}
     </>
   );
 }

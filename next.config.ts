@@ -18,7 +18,6 @@ const config: NextConfig = {
       { source: '/private-parties', destination: '/booking#private', permanent: false },
       { source: '/spaces', destination: '/our-spaces', permanent: false },
       { source: '/gallery', destination: '/our-spaces', permanent: false },
-      { source: '/jobs', destination: '/contact?topic=Jobs#message', permanent: false },
     ];
   },
   async headers() {

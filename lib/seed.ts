@@ -11,7 +11,7 @@ export const MENU_TABS = [
 
 const wk = { open: '11:00', close: '22:00' }, we = { open: '08:00', close: '22:00' };
 export const SEED_SETTINGS: Settings = {
-  announcement: '', ordering: false, reservations: true, prepMinutes: 25, openingSoon: true,
+  announcement: '', ordering: true, reservations: true, prepMinutes: 25, openingSoon: true,
   popup: {
     on: true, title: 'Opening soon', img: '', button: '', link: '', signup: true, until: '',
     message: "Shenanigan's Snug is getting ready to pour. Leave your email and you'll be the first to know when the doors open.",

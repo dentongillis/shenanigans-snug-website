@@ -2,7 +2,7 @@ import { flyerRow, loadEvents, loadFlyers, loadMenu, loadSettings, loadSpaces, l
 import { TEMP_DB, q } from '@/lib/db';
 import { HttpError, body, json, need, newToken, phone, route, sha, str } from '@/lib/http';
 import { claim, requireStaff, session } from '@/lib/staff-auth';
-import { addDays, azNow, isDate, isTime, toMins } from '@/lib/time';
+import { addDays, azNow, dowOf, isDate, isTime, toMins } from '@/lib/time';
 import type { DayHours, Popup, Settings } from '@/lib/types';
 import { randomInt } from 'node:crypto';
 
@@ -28,7 +28,7 @@ async function setStatus(table: 'orders' | 'reservations' | 'inquiries', req: Re
 
 async function feed() {
   const today = azNow().date;
-  const [settings, orders, reservations, inquiries, notices, unread] = await Promise.all([
+  const [settings, orders, reservations, inquiries, notices, unread, onToday, out] = await Promise.all([
     loadSettings(),
     q(`select id, name, phone, pickup, pickup_at as "pickupAt", items, subtotal_cents as "subtotalCents", note, status, created_at as "createdAt"
        from orders where status in ('new','preparing','ready') or created_at > now() - interval '14 days' order by pickup_at, id limit 500`),
@@ -37,8 +37,10 @@ async function feed() {
     q(`select id, kind, name, email, phone, date, guests, message, topic, status, created_at as "createdAt" from inquiries order by id desc limit 200`),
     q(`select id, kind, ref_id as "refId", title, body, read_at is not null as read, created_at as "createdAt" from notifications order by id desc limit 40`),
     q('select count(*)::int as n from notifications where read_at is null'),
+    q(`select e.id, e.title, e.time, e.note, coalesce(t.color, '#cfd6cf') as color from events e left join event_types t on t.id = e.kind where e.date = $1 order by e.time, e.id`, [today]),
+    q('select id, name from menu_items where sold_out order by name'),
   ]);
-  return { settings, orders, reservations, inquiries, notices, unread: unread[0].n, today, preview: TEMP_DB };
+  return { settings, orders, reservations, inquiries, notices, unread: unread[0].n, onToday, out, today, preview: TEMP_DB };
 }
 
 const content = async () => ({ spaces: await loadSpaces(), menu: await loadMenu(), events: await loadEvents(), types: await loadTypes(), flyers: await loadFlyers() });
@@ -71,7 +73,12 @@ async function eventFields(req: Request) {
   if (!isDate(date)) throw new HttpError(422, 'Choose a date.');
   if (time && !isTime(time)) throw new HttpError(422, 'Choose a time, or leave it empty for all day.');
   if (!(await q('select 1 from event_types where id = $1', [kind])).length) throw new HttpError(422, 'Choose an event type.');
-  return { vals: [date, need(b.title, 120, 'Enter the event name.'), time, kind, str(b.note, 400)], weeks: Math.min(52, Math.max(1, Math.floor(Number(b.weeks) || 1))) };
+  return { vals: [date, need(b.title, 120, 'Enter the event name.'), time, kind, str(b.note, 400)], weeks: Math.min(52, Math.max(1, Math.floor(Number(b.weeks) || 1))), later: b.later === 'on' };
+}
+/** The rest of a weekly run: same name, same day of the week, after this one. */
+async function laterOnes(id: number) {
+  const e = one(await q('select date, title from events where id = $1', [id]));
+  return (await q('select id, date from events where title = $1 and date > $2', [e.title, e.date])).filter(x => dowOf(x.date) === dowOf(e.date));
 }
 async function flyerFields(req: Request) {
   const b = await body(req), date = str(b.date, 10), end = str(b.end, 10), time = str(b.time, 5), endTime = str(b.endTime, 5), img = okImage(b.img);
@@ -148,9 +155,15 @@ const H: Record<string, Handler> = {
     return loadEvents();
   },
   'PUT events/:id': async (req, id) => {
-    one(await q('update events set date=$1, title=$2, time=$3, kind=$4, note=$5 where id=$6 returning id', [...(await eventFields(req)).vals, id]));
+    const { vals, later } = await eventFields(req), run = later ? await laterOnes(id) : [];
+    const old = one(await q('select date from events where id = $1', [id]));
+    await q('update events set date=$1, title=$2, time=$3, kind=$4, note=$5 where id=$6', [...vals, id]);
+    // A new date moves the later ones by the same number of days, so a Wednesday night can become a Thursday night.
+    const days = Math.round((Date.parse(vals[0]) - Date.parse(old.date)) / 86400_000);
+    for (const e of run) await q('update events set date=$1, title=$2, time=$3, kind=$4, note=$5 where id=$6', [addDays(e.date, days), ...vals.slice(1), e.id]);
     return loadEvents();
   },
+  'DELETE series/:id': async (_r, id) => { await q('delete from events where id = any($1::int[])', [[id, ...(await laterOnes(id)).map(e => e.id)]]); return loadEvents(); },
   'DELETE events/:id': async (_r, id) => { await q('delete from events where id = $1', [id]); return loadEvents(); },
 
   'POST types': async req => {

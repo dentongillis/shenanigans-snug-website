@@ -54,7 +54,7 @@ export default async function Home() {
       <section className="cream menu-home">
         <div data-rise><Kicker>Food and drinks at the Snug</Kicker><h2>Menu</h2>
           <p>Cod battered in Guinness, corned beef cooked in it, and a Bloody Mary mix with thirteen ingredients we&apos;re not telling you. Irish favorites and American pub classics, made in house.</p>
-          <Btn href="/menu">View full menu</Btn></div>
+          <div className="cta"><Btn href="/menu">View full menu</Btn><Btn href="/order" kind="line">Order online</Btn></div></div>
         <Track label="dish" className="plates">{PLATES.map(([k, c]) => <li key={k}><figure><img src={photo(PHOTOS[k], 1300)} alt={c} loading="lazy" /><figcaption>{c}</figcaption></figure></li>)}</Track>
       </section>
     </>

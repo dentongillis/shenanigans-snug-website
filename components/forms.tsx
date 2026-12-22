@@ -136,3 +136,24 @@ export function MessageForm({ topic }: { topic?: string }) {
     </form>
   );
 }
+
+export function JobsForm() {
+  const [done, setDone] = useState(false), s = useSend('/api/inquiries', () => setDone(true));
+  if (done) return <div className="done" role="status"><h3>We have your details</h3><p>Thanks for thinking of the Snug. If it looks like a fit, we&apos;ll be in touch.</p></div>;
+  return (
+    <form className="form" onSubmit={e => { e.preventDefault(); const { role, message, ...v } = vals(e.currentTarget); s.submit({ ...v, kind: 'message', topic: 'Jobs', message: `Interested in: ${role}\n\n${message}` }); }}>
+      <div className="two">
+        <label>Name<input name="name" autoComplete="name" maxLength={80} required /></label>
+        <label>Where would you fit?<select name="role">{['Kitchen', 'Bar', 'Floor and serving', 'Host', 'Anywhere you need me'].map(x => <option key={x}>{x}</option>)}</select></label>
+      </div>
+      <div className="two">
+        <label>Email<input name="email" type="email" autoComplete="email" required /></label>
+        <label>Mobile number <small>Optional</small><input name="phone" type="tel" autoComplete="tel" /></label>
+      </div>
+      <label>Tell us about yourself<textarea name="message" rows={5} maxLength={1800} required placeholder="Where you've worked, and the days and hours that suit you" /></label>
+      <Trap />
+      {s.error && <p className="err" role="alert">{s.error}</p>}
+      <button className="btn main" type="submit" disabled={s.busy}>{s.busy ? 'Sending' : 'Send my details'}</button>
+    </form>
+  );
+}
