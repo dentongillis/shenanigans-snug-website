@@ -46,7 +46,7 @@ export default async function Home() {
         <Rule />
         <div className="music">
           <div className="music-head" data-rise><Kicker>Must hear</Kicker><h2>Live music at the Snug</h2></div>
-          <div className="music-pics" data-rise><img src={photo(PHOTOS.banjo, 900)} alt="A banjo player in a dim pub session" loading="lazy" /><img src={photo(PHOTOS.whistle, 900)} alt="Tin whistle and bodhrán players at a session" loading="lazy" /></div>
+          <div className="music-pics" data-rise><img src={photo(PHOTOS.banjo, 900)} alt="A banjo player in a dim pub session" loading="lazy" /><img src={photo(PHOTOS.fiddle, 900)} alt="A fiddler playing in the corner of a pub" loading="lazy" /></div>
           <div className="music-copy" data-rise><p>Local bands on the Shamrock Stage, trivia midweek, and every big game on the screens.</p><Btn href="/events">See what&apos;s on</Btn></div>
         </div>
       </section>
