@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { EventType, Flyer, Inquiry, MenuItem, Notice, Order, PubEvent, Reservation, Settings, Space, StaffMember } from '@/lib/types';
 import { loadClerk } from './clerk';
 import { BookingsPanel, OrdersPanel, TodayPanel, ago } from './live';
+import { Logo } from '../logo';
 import { ContactsPanel } from './contacts';
 import { PadView } from './pad';
 import { CalendarPanel, MenuPanel } from './content';
@@ -65,7 +66,7 @@ export function StaffApp() {
 
   if (failed) return <Gate title="Sign-in could not load"><p>Check your internet connection, then try again.</p><button className="sbtn main" onClick={() => location.reload()}>Try again</button></Gate>;
   if (!clerk) return <Gate title="Staff sign-in"><p role="status">Loading sign-in.</p></Gate>;
-  if (!signedIn) return <Gate title="Staff sign-in"><p>New here? Create an account, then enter the invite code from your manager.</p><SignIn clerk={clerk} /></Gate>;
+  if (!signedIn) return <Gate title="Staff sign-in"><p>Orders, bookings, the menu and the calendar, all in one place.</p><SignIn clerk={clerk} /><p className="gate-new"><strong>First time here?</strong> Continue with Google or your email to make an account. Then enter the code from your manager.</p></Gate>;
   if (error) return <Gate title="The staff area could not open"><p role="alert">{error}</p><button className="sbtn main" onClick={check}>Try again</button><SignOut clerk={clerk} /></Gate>;
   if (!session) return <Gate title="Staff sign-in"><p role="status">Checking your access.</p></Gate>;
   if (!session.me) return <Claim clerk={clerk} session={session} api={api} done={setSession} />;
@@ -73,13 +74,30 @@ export function StaffApp() {
 }
 
 function Gate({ title, children }: { title: string; children: React.ReactNode }) {
-  return <main className="gate"><img src="/img/badge.webp" alt="Shenanigan's Snug" width={200} height={204} /><div className="gate-box"><h1>{title}</h1>{children}</div><a href="/">Go to the public site</a></main>;
+  return (
+    <main className="gate">
+      <div className="gate-scene"><img src="/img/hero-left.webp" alt="" /><img src="/img/hero-right.webp" alt="" /><Logo /></div>
+      <div className="gate-panel"><div className="gate-box"><h1>{title}</h1>{children}<a className="gate-back" href="/">Back to the website</a></div></div>
+    </main>
+  );
 }
+/** Clerk's form without its own card, so it sits on our page like the site's other forms. */
+const LOOK = {
+  variables: { colorPrimary: '#2b6e1d', colorPrimaryForeground: '#fff6e8', colorForeground: '#2a201a', colorMutedForeground: '#62564a', colorBackground: '#f9eee1', colorInput: '#fffdf9', colorInputForeground: '#2a201a', borderRadius: '10px', fontFamily: 'inherit', fontSize: '16px' },
+  elements: {
+    rootBox: { width: '100%' }, cardBox: { width: '100%', maxWidth: 'none', background: 'none', border: 0, borderRadius: 0, boxShadow: 'none', overflow: 'visible' },
+    card: { padding: 0, background: 'none', border: 0, borderRadius: 0, boxShadow: 'none', overflow: 'visible', textAlign: 'left' }, header: { textAlign: 'left', alignItems: 'flex-start' },
+    socialButtonsBlockButton: { minHeight: '54px', background: '#fffdf9', border: '1px solid #b9a68e', boxShadow: 'none' }, socialButtonsBlockButtonText: { fontSize: '1rem', fontWeight: 500, color: '#2a201a' },
+    dividerLine: { background: '#d5c2a8' }, formFieldLabel: { fontSize: '1rem', fontWeight: 500 }, formFieldInput: { minHeight: '54px', fontSize: '1rem', border: '1px solid #b9a68e', boxShadow: 'none' },
+    formButtonPrimary: { minHeight: '58px', borderRadius: '80px', background: '#2b6e1d', border: 0, boxShadow: 'none !important', fontSize: '1rem', fontWeight: 600, '&::after': { display: 'none' }, '&:hover': { background: '#38892a' } },
+    footer: { background: 'none', marginTop: '20px' }, footerItem: { background: 'none' },
+  },
+};
 function SignIn({ clerk }: { clerk: any }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current!;
-    clerk.mountSignIn(el, { routing: 'hash', withSignUp: true, forceRedirectUrl: `/staff${location.search}`, signUpForceRedirectUrl: `/staff${location.search}` });
+    clerk.mountSignIn(el, { appearance: LOOK, routing: 'hash', withSignUp: true, forceRedirectUrl: `/staff${location.search}`, signUpForceRedirectUrl: `/staff${location.search}` });
     return () => clerk.unmountSignIn(el);
   }, [clerk]);
   return <div ref={ref} />;
