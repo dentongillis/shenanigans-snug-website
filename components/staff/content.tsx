@@ -8,11 +8,11 @@ import type { EventType, Flyer, MenuItem, PubEvent } from '@/lib/types';
 import { useStaff } from './app';
 import { toJpeg } from './upload';
 
-function DeleteBtn({ what, onDelete }: { what: string; onDelete: () => void }) {
+export function DeleteBtn({ what, onDelete }: { what: string; onDelete: () => void }) {
   const [sure, setSure] = useState(false);
   return <button type="button" className={`slink${sure ? ' bad' : ''}`} onBlur={() => setSure(false)} onClick={() => (sure ? onDelete() : setSure(true))}>{sure ? `Tap again to delete ${what}` : 'Delete'}</button>;
 }
-function Picture({ img, set, label, pdf }: { img: string; set: (u: string) => void; label: string; pdf?: boolean }) {
+export function Picture({ img, set, label, pdf }: { img: string; set: (u: string) => void; label: string; pdf?: boolean }) {
   const { api, say } = useStaff(), [busy, setBusy] = useState(false);
   return (
     <div className="pic">{img && <img src={img} alt="" />}

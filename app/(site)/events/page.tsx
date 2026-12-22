@@ -10,7 +10,7 @@ export default async function Events() {
   const today = azNow().date;
   return (
     <>
-      <PageHead title="Music, trivia and craic" lede="Live bands on the weekend, trivia midweek, and every big game on the screens." img="band" pos="50% 30%" />
+      <PageHead title={<>Music, trivia<br />and craic</>} lede="Live bands on the weekend, trivia midweek, and every big game on the screens." />
       <EventsView events={events} types={types} flyers={flyers.filter(f => (f.end || f.date) >= today)} today={today} />
     </>
   );

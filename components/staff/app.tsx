@@ -1,15 +1,17 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import type { EventType, Flyer, Inquiry, MenuItem, Notice, Order, PubEvent, Reservation, Settings, StaffMember } from '@/lib/types';
+import type { EventType, Flyer, Inquiry, MenuItem, Notice, Order, PubEvent, Reservation, Settings, Space, StaffMember } from '@/lib/types';
 import { loadClerk } from './clerk';
-import { InquiriesPanel, OrdersPanel, ReservationsPanel, TodayPanel, ago } from './live';
+import { BookingsPanel, OrdersPanel, TodayPanel, ago } from './live';
+import { ContactsPanel } from './contacts';
 import { CalendarPanel, MenuPanel } from './content';
 import { SettingsPanel } from './settings';
+import { WebsitePanel } from './website';
 
 export type Feed = { settings: Settings; orders: Order[]; reservations: Reservation[]; inquiries: Inquiry[]; notices: Notice[]; unread: number; today: string; preview: boolean };
-export type Content = { menu: MenuItem[]; events: PubEvent[]; types: EventType[]; flyers: Flyer[] };
+export type Content = { spaces: Space[]; menu: MenuItem[]; events: PubEvent[]; types: EventType[]; flyers: Flyer[] };
 type Session = { me: StaffMember | null; needsOwner: boolean; setupReady: boolean };
-export type Tab = 'today' | 'orders' | 'reservations' | 'requests' | 'calendar' | 'menu' | 'settings';
+export type Tab = 'today' | 'orders' | 'bookings' | 'contacts' | 'calendar' | 'menu' | 'website' | 'settings';
 
 type Ctx = {
   me: StaffMember; feed: Feed; content: Content | null; setContent: (c: Content) => void; go: (t: Tab) => void;
@@ -21,8 +23,8 @@ type Ctx = {
 const Staff = createContext<Ctx>(null as unknown as Ctx);
 export const useStaff = () => useContext(Staff);
 
-const TABS: [Tab, string][] = [['today', 'Today'], ['orders', 'Orders'], ['reservations', 'Reservations'], ['requests', 'Parties and messages'], ['calendar', 'Calendar'], ['menu', 'Menu'], ['settings', 'Settings']];
-const KIND_TAB: Record<string, Tab> = { order: 'orders', reservation: 'reservations', party: 'requests', message: 'requests' };
+const TABS: [Tab, string][] = [['today', 'Today'], ['orders', 'Orders'], ['bookings', 'Bookings'], ['contacts', 'Contacts'], ['calendar', 'Calendar'], ['menu', 'Menu'], ['website', 'Website'], ['settings', 'Settings']];
+const KIND_TAB: Record<string, Tab> = { order: 'orders', reservation: 'bookings', party: 'bookings', message: 'contacts' };
 
 export function StaffApp() {
   const [clerk, setClerk] = useState<any>(null), [signedIn, setSignedIn] = useState(false), [failed, setFailed] = useState(false), [session, setSession] = useState<Session | null>(null), [error, setError] = useState('');
@@ -55,7 +57,7 @@ export function StaffApp() {
 }
 
 function Gate({ title, children }: { title: string; children: React.ReactNode }) {
-  return <main className="gate"><img src="/img/logo.png" alt="Shenanigan's Snug" width={260} height={101} /><div className="gate-box"><h1>{title}</h1>{children}</div><a href="/">Go to the public site</a></main>;
+  return <main className="gate"><img src="/img/badge.webp" alt="Shenanigan's Snug" width={200} height={204} /><div className="gate-box"><h1>{title}</h1>{children}</div><a href="/">Go to the public site</a></main>;
 }
 function SignIn({ clerk }: { clerk: any }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -120,7 +122,7 @@ function Dashboard({ me, clerk, api }: { me: StaffMember; clerk: any; api: Ctx['
   }, [say]);
   const refresh = useCallback(() => api('GET', 'feed').then(take).catch(e => setOffline(e.message)), [api, take]);
   useEffect(() => { refresh(); const id = setInterval(refresh, 10_000); const vis = () => { if (!document.hidden) refresh(); }; document.addEventListener('visibilitychange', vis); return () => { clearInterval(id); document.removeEventListener('visibilitychange', vis); }; }, [refresh]);
-  useEffect(() => { if (!content && (tab === 'calendar' || tab === 'menu')) api('GET', 'content').then(setContent).catch(e => say(e.message, true)); }, [tab, content, api, say]);
+  useEffect(() => { if (!content && (tab === 'calendar' || tab === 'menu' || tab === 'website')) api('GET', 'content').then(setContent).catch(e => say(e.message, true)); }, [tab, content, api, say]);
   useEffect(() => { document.title = `${feed?.unread ? `(${feed.unread}) ` : ''}Staff | Shenanigan's Snug`; }, [feed?.unread]);
 
   const act = useCallback(async (method: string, path: string, data?: unknown, done?: string) => {
@@ -137,7 +139,7 @@ function Dashboard({ me, clerk, api }: { me: StaffMember; clerk: any; api: Ctx['
   if (!ctx || !feed) return <Gate title="Opening the staff area"><p role="status">{offline || 'Loading today’s orders and reservations.'}</p></Gate>;
 
   const counts: Partial<Record<Tab, number>> = {
-    orders: feed.orders.filter(o => o.status === 'new').length, reservations: feed.reservations.filter(r => r.status === 'requested' && r.date >= feed.today).length, requests: feed.inquiries.filter(i => i.status === 'new').length,
+    orders: feed.orders.filter(o => o.status === 'new').length, bookings: feed.reservations.filter(r => r.status === 'requested' && r.date >= feed.today).length + feed.inquiries.filter(i => i.kind === 'party' && i.status === 'new').length, contacts: feed.inquiries.filter(i => i.kind === 'message' && i.status === 'new').length,
   };
   return (
     <Staff.Provider value={ctx}>
@@ -160,8 +162,8 @@ function Dashboard({ me, clerk, api }: { me: StaffMember; clerk: any; api: Ctx['
             </section>)}
           {offline && <p className="alert" role="alert">Not updating: {offline} This page keeps trying.</p>}
           {feed.preview && <p className="alert soft">This is a preview with a temporary database. Anything entered here can disappear at any time.</p>}
-          {tab === 'today' && <TodayPanel />}{tab === 'orders' && <OrdersPanel />}{tab === 'reservations' && <ReservationsPanel />}{tab === 'requests' && <InquiriesPanel />}
-          {tab === 'calendar' && (content ? <CalendarPanel /> : <p>Loading the calendar.</p>)}{tab === 'menu' && (content ? <MenuPanel /> : <p>Loading the menu.</p>)}{tab === 'settings' && <SettingsPanel />}
+          {tab === 'today' && <TodayPanel />}{tab === 'orders' && <OrdersPanel />}{tab === 'bookings' && <BookingsPanel />}{tab === 'contacts' && <ContactsPanel />}
+          {tab === 'calendar' && (content ? <CalendarPanel /> : <p>Loading the calendar.</p>)}{tab === 'menu' && (content ? <MenuPanel /> : <p>Loading the menu.</p>)}{tab === 'website' && (content ? <WebsitePanel /> : <p>Loading the website tools.</p>)}{tab === 'settings' && <SettingsPanel />}
         </main>
         <div className="toast" role="status">{toast && <p className={toast.bad ? 'is-bad' : ''}>{toast.text}</p>}</div>
       </div>

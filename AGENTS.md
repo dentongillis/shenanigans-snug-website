@@ -8,10 +8,13 @@ Next.js (App Router), React, plain CSS, Postgres. The owners are not developers,
 | --- | --- |
 | `app/(site)/` | Public pages. `layout.tsx` holds the header, footer and Restaurant structured data |
 | `app/staff/` | Staff page and its stylesheet. The app itself is in `components/staff/` |
-| `app/api/orders`, `reservations`, `inquiries` | What guests can send. Every one validates on the server, is rate limited, and creates a notification |
+| `app/api/orders`, `reservations`, `inquiries`, `newsletter` | What guests can send. Every one validates on the server and is rate limited. All but `newsletter` create a notification |
 | `app/api/track/[token]` | Status for a guest's private confirmation page. Never return phone numbers here |
 | `app/api/staff/[...path]` | Every staff action, in two tables: `H` (all staff) and `OWNER` (owners only) |
-| `lib/db.ts` | Connection, schema and first-run seed |
+| `lib/db.ts` | Connection, schema and first-run seed. `ADDED` holds everything newer than the first version and is applied to existing databases |
+| `lib/photos.ts` | Stock photos used on the public pages |
+| `components/logo.tsx` | The text logo as a vector, and the shamrock |
+| `components/popup.tsx` | The home page pop-up. The staff preview uses the same card |
 | `lib/staff-auth.ts` | Clerk token check, invite codes, roles |
 | `lib/time.ts` | Arizona time, opening hours, pickup and table times |
 | `lib/order.ts` | Prices and paid extras |
@@ -23,7 +26,9 @@ Next.js (App Router), React, plain CSS, Postgres. The owners are not developers,
 - **Being signed in is not being staff.** Clerk sign-up is open to the public, so every staff route goes through `requireStaff`, which checks the `staff` table.
 - **Prices come from the database**, never from the browser. See `priceOrder`.
 - **Never accept a request that can't be stored.** With no `DATABASE_URL`, production refuses requests (503). Previews and local runs use a throwaway in-memory database (`TEMP_DB`), where any signed-in user is an owner because there is nothing private in it.
-- **Schema changes:** `lib/db.ts` only creates tables on a fresh database. Changing a table that already exists needs a migration.
+- **Schema changes:** add them to `ADDED` in `lib/db.ts`, written so they can run twice, and widen the check in `prepare` that decides whether an existing database needs them (today it looks for the `spaces` table).
+- **Settings** are one JSON row merged over `SEED_SETTINGS`, so a new setting needs a default there and a line in `PATCH settings`.
+- **`openingSoon`** changes the wording on the booking, order, contact and story pages and leaves opening hours out of the search-engine data.
 - **Don't invent** hours, prices, reviews or contact details. Missing contact details show as "coming soon".
 - Times are Arizona time, all year. Use `azNow()`, not `new Date()`.
 - No `alert`, `confirm` or `prompt`. Destructive staff buttons ask for a second tap.
@@ -31,9 +36,14 @@ Next.js (App Router), React, plain CSS, Postgres. The owners are not developers,
 
 ## Look
 
-A steakhouse take on an Irish pub: near-black green, ivory pages, brass accents, large food photos beside large Libre Caslon Display headings, square buttons. Body text is Figtree. Tokens are at the top of `app/globals.css`. Copy is short, friendly and in sentence case. The staff area is deliberately plainer and denser.
+The layout follows murraysbar.ie, at the owners' request, with the Snug's own colors, words, logos and photos. Never copy that site's photos, text or code.
 
-The photos are about 700px wide, so they are shown at half the screen or less on desktop. Replace them with larger originals before showing any of them full width.
+- Near-black rooms (`.dark`) lit green from the left and amber from the right, with cream rooms (`.cream`, `.paper`) in between. Tokens are at the top of `app/globals.css`.
+- Forum capitals for headings, Poppins for reading (both self-hosted in `app/fonts`). Pill buttons: `.btn.main` (green) and `.btn.line`.
+- One thin line with dots threads the pages together: `Node`, `Rule`, `Kicker`. Shamrock rules (`LeafRule`) belong to the spaces and the pop-up.
+- Motion: the hero loads in, `[data-rise]` sections rise as they arrive (`Motion`), and `Reveal` opens the bar photo out of a circle as you scroll. All of it is off for reduced motion, and pages are complete without JavaScript.
+- Copy is short, friendly, in sentence case, American spelling. The staff area is deliberately plainer and denser.
+- Logos: the text logo (`<Logo>`) in the header, the round badge (`/img/badge.webp`) in the footer, pop-up and sign-in, and the original (`/img/logo.png`) on the printed calendar and in the staff menu.
 
 ## Checks
 

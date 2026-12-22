@@ -1,77 +1,62 @@
-import Link from 'next/link';
-import { Btn, Panel } from '@/components/bits';
-import { OldLinks } from '@/components/chrome';
+import { Btn, Kicker, LeafRule, Node, Rule, SpaceName } from '@/components/bits';
+import { OldLinks, Reveal, Track } from '@/components/chrome';
 import { QuickReserve } from '@/components/forms';
-import { getEvents, getMenu, getSettings } from '@/lib/content';
-import { dollars } from '@/lib/order';
-import { MONTHS, addDays, azNow, dowOf, DAYS, fmtTime, isHappyHour, openStatus } from '@/lib/time';
+import { Leaf } from '@/components/logo';
+import { Popup } from '@/components/popup';
+import { getSettings, getSpaces } from '@/lib/content';
+import { PHOTOS, photo } from '@/lib/photos';
+import { azNow } from '@/lib/time';
 
-const FAVS = ["Pub's Big Pretzel", 'Irish Pub Nachos', 'Shrimp Buckets', 'Steamed Clams or Mussels', 'Grilled Skewers', 'Irish Club'];
+const PLATES = [['fish', 'Guinness-battered fish and chips'], ['pie', "Shepherd's pie under garlic mash and Irish cheddar"], ['burger', 'Black Angus pub burger and fries'], ['mussels', 'Mussels steamed in white wine and garlic'], ['bloody', 'The house Bloody Mary']] as const;
 
 export default async function Home() {
-  const [s, menu, events] = await Promise.all([getSettings(), getMenu(), getEvents()]);
-  const now = azNow(), status = openStatus(s.hours, now), happy = isHappyHour(now);
-  const favs = FAVS.map(n => menu.find(i => i.name === n && i.menu === 'Main Menu')).filter(i => !!i);
-  const week = events.filter(e => e.date >= now.date && e.date <= addDays(now.date, 13)).slice(0, 5);
+  const [s, spaces] = await Promise.all([getSettings(), getSpaces()]), today = azNow().date;
   return (
     <>
       <OldLinks />
+      {s.popup.on && (!s.popup.until || s.popup.until >= today) && <Popup p={s.popup} />}
       <section className="hero">
-        <img src="/img/mussels2.jpg" alt="Steamed mussels with toasted bread and a pint of Guinness" fetchPriority="high" />
-        <div className="hero-copy">
-          <h1>Pull up a stool. Stay for the shenanigans.</h1>
-          <p>Guinness-battered fish and chips, a proper pint, and live music on the weekend. Cave Creek&apos;s snug little Irish pub.</p>
-          <div className="cta"><Btn href="/reservations" kind="brass">Reserve a table</Btn><Btn href="/menu">See the menu</Btn></div>
-          <p className="open"><i className={status.open ? 'on' : ''} />{status.text}</p>
+        <div className="hero-scene" aria-hidden="true"><img src="/img/hero-left.webp" alt="" fetchPriority="high" /><img src="/img/hero-right.webp" alt="" fetchPriority="high" /></div>
+        <div className="glow" aria-hidden="true" />
+        <Node />
+        <h1><span>Your neighborhood</span> <span>Irish pub</span></h1>
+        <p className="lede">Located on the corner of Tatum &amp; Dynamite, Shenanigan&apos;s Snug brings the warmth and charm of a traditional Irish pub to your neighborhood. Enjoy homemade breakfast, lunch and dinner, Irish beers on tap, a fine selection of Irish whiskey and a little shenanigans.</p>
+        {s.reservations ? <QuickReserve hours={s.hours} today={today} /> : <Btn href="/contact">Hours and location</Btn>}
+        <Node flip />
+      </section>
+
+      <Reveal img={photo(PHOTOS.bar, 2000)} small={photo(PHOTOS.bar, 900)} alt="A long green bar glowing under amber lights, with whiskey shelved to the ceiling" />
+
+      <section className="cream story-home">
+        <div data-rise>
+          <Kicker>Our story</Kicker>
+          <h2>Shenanigan&apos;s Snug</h2>
+          <p>In an Irish pub, the snug is the small, cozy room off the bar where the best conversations happen. Ours has a proper pint, a plate from the family recipe book, and room for the whole neighborhood.</p>
+          <div className="cta"><Btn href="/our-story">More about us</Btn><Btn href="/contact">Find us</Btn></div>
+        </div>
+        <div className="overlap" data-rise><img src={photo(PHOTOS.fireplace, 1100)} alt="A dog asleep by the fire in a traditional pub" loading="lazy" /><img src={photo(PHOTOS.pint, 700)} alt="A pint of red ale by an open fire" loading="lazy" /></div>
+      </section>
+
+      <section className="dark spaces-home">
+        <div className="shead" data-rise><span className="arcs" aria-hidden="true"><b /><Leaf /><b /></span><h2><i aria-hidden="true" />Explore our spaces<i aria-hidden="true" /></h2></div>
+        <Track label="space" className={`spaces n${Math.min(4, spaces.length)}`}>
+          {spaces.map(x => <li key={x.id} data-rise><a href={`/our-spaces#space-${x.id}`}><span className="frame"><img src={x.img} alt="" loading="lazy" /></span><h3><SpaceName name={x.name} /></h3></a><LeafRule /><p>{x.blurb}</p></li>)}
+        </Track>
+        <div className="center"><Btn href="/our-spaces">See more</Btn></div>
+        <Rule />
+        <div className="music">
+          <div className="music-head" data-rise><Kicker>Must hear</Kicker><h2>Live music at the Snug</h2></div>
+          <div className="music-pics" data-rise><img src={photo(PHOTOS.banjo, 900)} alt="A banjo player in a dim pub session" loading="lazy" /><img src={photo(PHOTOS.whistle, 900)} alt="Tin whistle and bodhrán players at a session" loading="lazy" /></div>
+          <div className="music-copy" data-rise><p>Local bands on the Shamrock Stage, trivia midweek, and every big game on the screens.</p><Btn href="/events">See what&apos;s on</Btn></div>
         </div>
       </section>
-      {s.reservations && <QuickReserve hours={s.hours} today={now.date} />}
 
-      <section className="manifesto">
-        <p className="big">The cod is battered in Guinness. The corned beef is cooked in it.</p>
-        <p>The Bloody Mary mix has thirteen ingredients, and we&apos;re not telling you a single one. Same family recipes as Mountain View Pub, in a room built for settling in.</p>
+      <section className="cream menu-home">
+        <div data-rise><Kicker>Food and drinks at the Snug</Kicker><h2>Menu</h2>
+          <p>Cod battered in Guinness, corned beef cooked in it, and a Bloody Mary mix with thirteen ingredients we&apos;re not telling you. Irish favorites and American pub classics, made in house.</p>
+          <Btn href="/menu">View full menu</Btn></div>
+        <Track label="dish" className="plates">{PLATES.map(([k, c]) => <li key={k}><figure><img src={photo(PHOTOS[k], 1300)} alt={c} loading="lazy" /><figcaption>{c}</figcaption></figure></li>)}</Track>
       </section>
-
-      <section className="favs">
-        <div className="sec-head"><h2>House favorites</h2><p>The plates regulars order before they&apos;ve sat down.</p></div>
-        <div className="fav-grid">
-          {favs.map(i => (
-            <Link key={i.id} href={`/menu#${i.cat.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} className="fav">
-              <img src={i.img} alt="" loading="lazy" />
-              <h3>{i.name}</h3>
-              <span>{i.out ? 'Sold out today' : i.opts.length > 1 ? `From ${dollars(Math.min(...i.opts.map(o => o.price)))}` : dollars(i.opts[0].price)}</span>
-            </Link>
-          ))}
-        </div>
-        <div className="center"><Btn href="/menu">See the full menu</Btn></div>
-      </section>
-
-      <Panel img="bar" alt="The back bar at Mountain View Pub, stacked with whiskey bottles">
-        <h2>Meet us at the bar</h2>
-        <p>{happy ? 'Happy hour is on right now, until 6 PM.' : 'Happy hour runs Monday to Friday, 1 to 6 PM.'}</p>
-        <dl className="prices">
-          {[['20oz domestic drafts', '$5'], ['Frozen margaritas', '$6'], ['Well drinks', '$6'], ['Half pub nachos', '$8']].map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}
-        </dl>
-        <Btn href="/menu?tab=happy-hour">See the happy hour menu</Btn>
-      </Panel>
-
-      <Panel img="band" alt="A band playing live on the patio" pos="50% 35%" flip>
-        <h2>What&apos;s on</h2>
-        <ol className="week">
-          {week.map(e => (
-            <li key={e.id}><time dateTime={e.date}><b>{Number(e.date.slice(8))}</b>{MONTHS[+e.date.slice(5, 7) - 1].slice(0, 3)}</time>
-              <div><strong>{e.title}</strong><span>{DAYS[dowOf(e.date)]}, {fmtTime(e.time)}</span></div></li>
-          ))}
-          {!week.length && <li>Nothing on the calendar for the next two weeks. Come for the pint instead.</li>}
-        </ol>
-        <Btn href="/events">See the full calendar</Btn>
-      </Panel>
-
-      <Panel img="pizza" alt="Pizza and wine on the patio" light>
-        <h2>Bring the whole crew</h2>
-        <p>Birthdays, team nights, rehearsal dinners and send-offs. Tell us the date and the headcount and we&apos;ll sort the food, the drinks and the room.</p>
-        <Btn href="/private-parties" kind="ink">Plan a party</Btn>
-      </Panel>
     </>
   );
 }

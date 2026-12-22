@@ -1,6 +1,6 @@
 import 'server-only';
 import { Pool } from 'pg';
-import { SEED_FLYERS, SEED_MENU, SEED_SETTINGS, SEED_TYPES, seedEvents } from './seed';
+import { SEED_FLYERS, SEED_MENU, SEED_SETTINGS, SEED_SPACES, SEED_TYPES, seedEvents } from './seed';
 
 type Row = Record<string, any>;
 type Client = { query: (sql: string, params?: unknown[]) => Promise<{ rows: Row[] }> };
@@ -54,12 +54,34 @@ create table if not exists rate_hits (key text not null, at timestamptz not null
 create index if not exists rate_hits_key on rate_hits (key, at);
 `;
 
+/** Added after the first version. Safe to run again: databases made earlier pick these up the next time the site starts. */
+const ADDED = `
+create table if not exists subscribers (
+  id serial primary key, email text not null unique, name text not null default '', source text not null default 'website',
+  created_at timestamptz not null default now());
+alter table inquiries add column if not exists topic text not null default '';
+create table if not exists spaces (
+  id serial primary key, name text not null, blurb text not null default '', best text not null default '', img text not null default '', sort serial);
+`;
+async function seedSpaces(c: Client) {
+  for (const s of SEED_SPACES) await c.query('insert into spaces (name, blurb, best, img) values ($1,$2,$3,$4)', [s.name, s.blurb, s.best, s.img]);
+}
+
 async function prepare(db: Db, exec: (sql: string) => Promise<unknown>) {
   if (url) {
     const { rows } = await db.query(`select to_regclass('public.settings') is not null as ok`);
-    if (rows[0].ok && (await db.query('select 1 from settings where id = 1')).rows.length) return;
+    if (rows[0].ok && (await db.query('select 1 from settings where id = 1')).rows.length) {
+      const has = async (c: Client) => (await c.query(`select to_regclass('public.spaces') is not null as ok`)).rows[0].ok;
+      if (!(await has(db))) await db.tx(async c => {
+        await c.query('select pg_advisory_xact_lock(727274)');
+        if (await has(c)) return;
+        await c.query(ADDED);
+        await seedSpaces(c);
+      });
+      return;
+    }
   }
-  await exec(SCHEMA);
+  await exec(SCHEMA + ADDED);
   await db.tx(async c => {
     if (url) await c.query('select pg_advisory_xact_lock(727274)');
     if ((await c.query('select 1 from settings where id = 1')).rows.length) return;
@@ -75,6 +97,7 @@ async function prepare(db: Db, exec: (sql: string) => Promise<unknown>) {
     for (const f of SEED_FLYERS)
       await c.query('insert into flyers (img, title, date, time, end_date, end_time, note) values ($1,$2,$3,$4,$5,$6,$7)',
         [f.img, f.title, f.date, f.time, f.end, f.endTime, f.note]);
+    await seedSpaces(c);
     await c.query('insert into settings (id, data) values (1, $1::jsonb)', [JSON.stringify(SEED_SETTINGS)]);
   });
 }

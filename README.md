@@ -2,8 +2,15 @@
 
 The public website and staff area for Shenanigan's Snug Irish Pub & Grill in Cave Creek, Arizona.
 
-- **Public site:** home, menu, online ordering for pickup, live music calendar, reservations, private parties, our story, gallery and visit.
-- **Staff area** at `/staff`: live orders, reservations, party requests and messages, notifications with sound, the events calendar and flyers, the menu, opening hours, contact details and who has access.
+- **Public site:** home, our story, our spaces, menu, live music calendar and flyers, make a booking (tables and private events), contact with the newsletter, and online ordering (switched off until the kitchen is ready).
+- **Staff area** at `/staff`:
+  - **Today** and **Orders:** what needs doing now. Online ordering and table booking switch on and off here.
+  - **Bookings:** table requests and private event inquiries.
+  - **Contacts:** the newsletter list (copy, download, remove) and messages.
+  - **Calendar:** events, event types and flyers.
+  - **Menu:** dishes, prices, photos and sold out.
+  - **Website:** the pop-up, the "opening soon" switch, our spaces and the announcement bar.
+  - **Settings:** hours, contact details, social links and who has access.
 
 ## Going live, in order
 
@@ -14,6 +21,7 @@ Do these before merging to `main`. Every push to `main` updates the live site.
 3. **Merge to `main`.**
 4. **Become the owner.** Open `/staff`, sign in, and enter the setup code. It works once. Everyone else joins with an invite code you create in Settings.
 5. **Fill in the real details** in Settings: street address, phone, email and hours. Check the calendar too, since most months hold example events.
+6. **On opening day**, open Website and switch off "Opening soon", then change or switch off the pop-up.
 
 Without a database, the live site still shows every page, but orders, reservations and messages are refused with a clear message, so nothing is lost silently.
 
@@ -26,4 +34,5 @@ Without a database, the live site still shows every page, but orders, reservatio
 - Guests pay at pickup. No card details are collected.
 - Guests see confirmations on a private page that updates by itself. No emails or texts are sent automatically; staff can text a guest with one tap.
 - Staff sign-in uses the pub's Clerk project in its development mode. Move Clerk to production mode and set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` to the `pk_live_` key when you are ready.
-- The photos are from Mountain View Pub.
+- The four space photos and the home page scenery were cut out of design mockups, so they are small. Upload full-size photos of the spaces in Website. The other photos are free stock photos from Unsplash, listed in `lib/photos.ts`.
+- The newsletter list is only collected here. Send the emails from your own email account or a newsletter service.

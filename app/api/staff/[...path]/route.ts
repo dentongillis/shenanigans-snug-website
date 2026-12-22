@@ -1,9 +1,9 @@
-import { flyerRow, loadEvents, loadFlyers, loadMenu, loadSettings, loadTypes, menuRow } from '@/lib/content';
+import { flyerRow, loadEvents, loadFlyers, loadMenu, loadSettings, loadSpaces, loadTypes, menuRow } from '@/lib/content';
 import { TEMP_DB, q } from '@/lib/db';
 import { HttpError, body, json, need, newToken, phone, route, sha, str } from '@/lib/http';
 import { claim, requireStaff, session } from '@/lib/staff-auth';
 import { addDays, azNow, isDate, isTime, toMins } from '@/lib/time';
-import type { DayHours, Settings } from '@/lib/types';
+import type { DayHours, Popup, Settings } from '@/lib/types';
 import { randomInt } from 'node:crypto';
 
 type Ctx = { params: Promise<{ path: string[] }> };
@@ -34,16 +34,29 @@ async function feed() {
        from orders where status in ('new','preparing','ready') or created_at > now() - interval '14 days' order by pickup_at, id limit 500`),
     q(`select id, date, time, guests, name, phone, note, status, source, created_at as "createdAt"
        from reservations where date >= $1 order by date, time, id limit 500`, [addDays(today, -7)]),
-    q(`select id, kind, name, email, phone, date, guests, message, status, created_at as "createdAt" from inquiries order by id desc limit 200`),
+    q(`select id, kind, name, email, phone, date, guests, message, topic, status, created_at as "createdAt" from inquiries order by id desc limit 200`),
     q(`select id, kind, ref_id as "refId", title, body, read_at is not null as read, created_at as "createdAt" from notifications order by id desc limit 40`),
     q('select count(*)::int as n from notifications where read_at is null'),
   ]);
   return { settings, orders, reservations, inquiries, notices, unread: unread[0].n, today, preview: TEMP_DB };
 }
 
-const content = async () => ({ menu: await loadMenu(), events: await loadEvents(), types: await loadTypes(), flyers: await loadFlyers() });
+const content = async () => ({ spaces: await loadSpaces(), menu: await loadMenu(), events: await loadEvents(), types: await loadTypes(), flyers: await loadFlyers() });
 
-const okImage = (v: unknown) => { const s = str(v, 200); return /^\/(img\/[\w./-]+|api\/images\/[\w-]+)$/.test(s) && !s.includes('..') ? s : ''; };
+const okImage = (v: unknown) => { const s = str(v, 200); return (/^\/(img\/[\w./-]+|api\/images\/[\w-]+)$/.test(s) && !s.includes('..')) || /^https:\/\/images\.unsplash\.com\/photo-[\w-]+(\?[\w=&]*)?$/.test(s) ? s : ''; };
+const site = (v: unknown, what: string) => { const s = str(v, 200); if (s && !/^https:\/\/[^\s"'<>]+$/.test(s)) throw new HttpError(422, `Paste the full ${what} address, starting with https://`); return s; };
+function popupFields(v: unknown): Popup {
+  const p = (v ?? {}) as Record<string, unknown>, link = str(p.link, 300), until = str(p.until, 10), button = str(p.button, 40), on = p.on === true;
+  if (link && !/^(\/(?!\/)|https:\/\/)[^\s"'<>]*$/.test(link)) throw new HttpError(422, 'The button link must start with / for a page on this site, or https:// for another one.');
+  if (!!button !== !!link) throw new HttpError(422, 'A button needs both words and a link. Fill in both, or leave both empty.');
+  if (until && !isDate(until)) throw new HttpError(422, 'Check the last day.');
+  return { on, title: on ? need(p.title, 80, 'Enter a title for the pop-up.') : str(p.title, 80), message: str(p.message, 600), img: okImage(p.img), button, link, signup: p.signup === true, until };
+}
+async function spaceFields(req: Request) {
+  const b = await body(req), img = okImage(b.img);
+  if (!img) throw new HttpError(422, 'Add a photo of the space first.');
+  return [need(b.name, 60, 'Enter the name of the space.'), need(b.blurb, 400, 'Describe the space.'), str(b.best, 160), img];
+}
 
 async function menuFields(req: Request) {
   const b = await body(req);
@@ -94,6 +107,10 @@ const H: Record<string, Handler> = {
     const b = await body(req), cur = await loadSettings(), next: Settings = { ...cur };
     if ('ordering' in b) next.ordering = b.ordering === true;
     if ('reservations' in b) next.reservations = b.reservations === true;
+    if ('openingSoon' in b) next.openingSoon = b.openingSoon === true;
+    if ('popup' in b) next.popup = popupFields(b.popup);
+    if ('facebook' in b) next.facebook = site(b.facebook, 'Facebook');
+    if ('instagram' in b) next.instagram = site(b.instagram, 'Instagram');
     if ('announcement' in b) next.announcement = str(b.announcement, 160);
     if ('address' in b) next.address = str(b.address, 200);
     if ('phone' in b) next.phone = str(b.phone, 30);
@@ -150,6 +167,18 @@ const H: Record<string, Handler> = {
     if ((await q('select 1 from events where kind = $1 limit 1', [raw])).length) throw new HttpError(409, 'Events still use this type. Change or delete those events first.');
     await q('delete from event_types where id = $1', [raw]);
     return loadTypes();
+  },
+
+  'GET subscribers': async () => q(`select id, email, name, source, created_at as "createdAt" from subscribers order by id desc limit 5000`),
+  'DELETE subscribers/:id': async (_r, id) => { await q('delete from subscribers where id = $1', [id]); return { ok: true }; },
+
+  'POST spaces': async req => { await q('insert into spaces (name, blurb, best, img) values ($1,$2,$3,$4)', await spaceFields(req)); return loadSpaces(); },
+  'PUT spaces/:id': async (req, id) => { one(await q('update spaces set name=$1, blurb=$2, best=$3, img=$4 where id=$5 returning id', [...await spaceFields(req), id])); return loadSpaces(); },
+  'DELETE spaces/:id': async (_r, id) => { await q('delete from spaces where id = $1', [id]); return loadSpaces(); },
+  'PATCH spaces/:id': async (req, id) => {
+    const dir = (await body(req)).move === 'up' ? -1 : 1, all = await q('select id, sort from spaces order by sort, id'), i = all.findIndex(s => s.id === id), other = all[i + dir];
+    if (i >= 0 && other) { await q('update spaces set sort = $1 where id = $2', [other.sort, id]); await q('update spaces set sort = $1 where id = $2', [all[i].sort, other.id]); }
+    return loadSpaces();
   },
 
   'POST flyers': async req => flyerRow(one(await q('insert into flyers (img, title, date, time, end_date, end_time, note) values ($1,$2,$3,$4,$5,$6,$7) returning *', await flyerFields(req)))),

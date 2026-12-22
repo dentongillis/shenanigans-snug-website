@@ -1,7 +1,7 @@
 import 'server-only';
 import { NoDatabase, q } from './db';
-import { SEED_FLYERS, SEED_MENU, SEED_SETTINGS, SEED_TYPES, seedEvents } from './seed';
-import type { EventType, Flyer, MenuItem, PubEvent, Settings } from './types';
+import { SEED_FLYERS, SEED_MENU, SEED_SETTINGS, SEED_SPACES, SEED_TYPES, seedEvents } from './seed';
+import type { EventType, Flyer, MenuItem, PubEvent, Settings, Space } from './types';
 
 /** Public pages keep working from the built-in menu and calendar if the database is missing or down. */
 async function orSeed<T>(load: () => Promise<T>, seed: () => T): Promise<T> {
@@ -22,6 +22,9 @@ export const loadEvents = async () => (await q('select id, date, title, time, ki
 export const loadTypes = async () => (await q('select id, name, color from event_types order by sort')) as EventType[];
 export const loadFlyers = async () => (await q('select * from flyers order by date, id')).map(flyerRow);
 
+export const loadSpaces = async () => (await q('select id, name, blurb, best, img from spaces order by sort, id')) as Space[];
+
+export const getSpaces = () => orSeed(loadSpaces, () => SEED_SPACES);
 export const getSettings = () => orSeed(loadSettings, () => SEED_SETTINGS);
 export const getMenu = () => orSeed(loadMenu, () => SEED_MENU);
 export const getEvents = () => orSeed(loadEvents, seedEvents);

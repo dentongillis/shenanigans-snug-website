@@ -70,11 +70,11 @@ export function OrderView({ menu, slots }: { menu: MenuItem[]; slots: Slot[] }) 
               <label>Note for the kitchen <small>Optional</small><input name="note" maxLength={400} /></label>
               <Trap />
               {error && <p className="err" role="alert">{error}</p>}
-              <button className="btn ink" type="submit" disabled={busy || !slots.length}>{busy ? 'Placing your order' : `Place order, ${money(total)}`}</button>
+              <button className="btn main" type="submit" disabled={busy || !slots.length}>{busy ? 'Placing your order' : `Place order, ${money(total)}`}</button>
             </form>
           </>)}
       </aside>
-      {count > 0 && !open && <button type="button" className="btn brass cartbar" onClick={() => { setOpen(true); scrollTo({ top: 0 }); }}>View your order ({count}), {money(total)}</button>}
+      {count > 0 && !open && <button type="button" className="btn main cartbar" onClick={() => { setOpen(true); scrollTo({ top: 0 }); }}>View your order ({count}), {money(total)}</button>}
       {pick && <ItemDialog item={pick} onAdd={add} onClose={() => setPick(null)} />}
     </section>
   );
@@ -96,7 +96,7 @@ function ItemDialog({ item, onAdd, onClose }: { item: MenuItem; onAdd: (l: CartL
           <label className="stack">Sauce, side or other requests<input value={note} maxLength={200} onChange={e => setNote(e.target.value)} placeholder="Fries, no onion, sauce on the side" /></label>
           <div className="item-foot">
             <span className="qty"><button type="button" aria-label="One less" disabled={qty < 2} onClick={() => setQty(qty - 1)}>−</button>{qty}<button type="button" aria-label="One more" disabled={qty > 19} onClick={() => setQty(qty + 1)}>+</button></span>
-            <button className="btn ink" type="submit">Add to order, {money(total)}</button>
+            <button className="btn main" type="submit">Add to order, {money(total)}</button>
           </div>
           <button type="button" className="textbtn" onClick={() => ref.current?.close()}>Back to the menu</button>
         </div>

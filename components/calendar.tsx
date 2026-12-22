@@ -25,7 +25,7 @@ export function MonthGrid({ view, events, types, today, picked, onPick }: { view
           <button key={date} type="button" className={`day${date === today ? ' today' : ''}`} aria-pressed={date === picked} onClick={() => onPick(date)}
             aria-label={`${MONTHS[view.m]} ${i + 1}, ${on.length ? on.map(e => `${e.title} ${fmtTime(e.time)}`).join('; ') : 'nothing scheduled'}`}>
             <b>{i + 1}</b>
-            {on.map(e => { const c = typeOf(types, e.kind).color; return <span key={e.id} style={{ background: c, color: inkOn(c) }}>{e.title}</span>; })}
+            {on.map(e => { const c = typeOf(types, e.kind).color; return <span key={e.id} style={{ background: c, color: inkOn(c) }}>{e.time && <i>{fmtTime(e.time)} </i>}{e.title}</span>; })}
           </button>);
       })}
     </div>

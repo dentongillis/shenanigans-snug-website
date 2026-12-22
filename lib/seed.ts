@@ -1,6 +1,6 @@
 import menu from '../data/menu.json';
 import realEvents from '../data/real-events.json';
-import type { EventType, Flyer, MenuItem, PubEvent, Settings } from './types';
+import type { EventType, Flyer, MenuItem, PubEvent, Settings, Space } from './types';
 import { addDays, azNow, dowOf } from './time';
 
 export const MENU_TABS = [
@@ -11,13 +11,23 @@ export const MENU_TABS = [
 
 const wk = { open: '11:00', close: '22:00' }, we = { open: '08:00', close: '22:00' };
 export const SEED_SETTINGS: Settings = {
-  announcement: 'Live music every Friday and Saturday at 7 PM', ordering: true, reservations: true, prepMinutes: 25,
-  address: '', phone: '', email: '', hours: [we, wk, wk, wk, wk, wk, we],
+  announcement: '', ordering: false, reservations: true, prepMinutes: 25, openingSoon: true,
+  popup: {
+    on: true, title: 'Opening soon', img: '', button: '', link: '', signup: true, until: '',
+    message: "Shenanigan's Snug is getting ready to pour. Leave your email and you'll be the first to know when the doors open.",
+  },
+  address: 'Corner of Tatum & Dynamite', phone: '', email: '', facebook: '', instagram: '', hours: [we, wk, wk, wk, wk, wk, we],
 };
 export const SEED_MENU: MenuItem[] = (menu as Omit<MenuItem, 'id' | 'out'>[]).map((m, i) => ({ ...m, id: i + 1, out: false }));
 export const SEED_TYPES: EventType[] = [
   { id: 'music', name: 'Live music', color: '#f0a93b' }, { id: 'trivia', name: 'Trivia', color: '#7cc7ff' },
   { id: 'sport', name: 'Game day', color: '#b9f27c' }, { id: 'special', name: 'Special event', color: '#ff7a8a' },
+];
+export const SEED_SPACES: Space[] = [
+  { id: 1, name: 'The Pitch & Pint', img: '/img/space-pitch.webp', best: 'Catching the game with a pint in hand.', blurb: 'Our main bar and gathering place, serving Irish beers on tap, a full line of Irish whiskey and your favorite pub fare.' },
+  { id: 2, name: 'The Blarney', img: '/img/space-blarney.webp', best: 'A slow weekend morning with the whole crew.', blurb: 'Our signature Bloody Mary bar, featuring classic, spicy, loaded and Irish-style creations.' },
+  { id: 3, name: 'The Shamrock Stage', img: '/img/space-stage.webp', best: 'Live music nights and private events.', blurb: 'The heart of our live entertainment, featuring local bands, Irish music and special events.' },
+  { id: 4, name: 'The Paddy Patio', img: '/img/space-patio.webp', best: 'Long lunches and watch parties in the fresh air.', blurb: 'Our outdoor patio, the perfect spot to enjoy great food, cold drinks and live sports in a relaxed, Irish atmosphere.' },
 ];
 export const SEED_FLYERS: Flyer[] = [{
   id: 1, img: '/img/flyers/turkey-bowl-2026.jpg', title: '8th Annual Turkey Bowl', date: '2026-11-18', time: '10:00', end: '2026-11-29', endTime: '22:00',

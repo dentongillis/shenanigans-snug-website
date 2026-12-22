@@ -10,10 +10,15 @@ const config: NextConfig = {
     return [
       { source: '/home', destination: '/', permanent: false },
       { source: '/live-music', destination: '/events', permanent: false },
-      { source: '/book', destination: '/reservations', permanent: false },
-      { source: '/parties', destination: '/private-parties', permanent: false },
+      { source: '/book', destination: '/booking', permanent: false },
+      { source: '/parties', destination: '/booking#private', permanent: false },
       { source: '/about', destination: '/our-story', permanent: false },
-      { source: '/contact', destination: '/visit', permanent: false },
+      { source: '/visit', destination: '/contact', permanent: false },
+      { source: '/reservations', destination: '/booking', permanent: false },
+      { source: '/private-parties', destination: '/booking#private', permanent: false },
+      { source: '/spaces', destination: '/our-spaces', permanent: false },
+      { source: '/gallery', destination: '/our-spaces', permanent: false },
+      { source: '/jobs', destination: '/contact?topic=Jobs#message', permanent: false },
     ];
   },
   async headers() {

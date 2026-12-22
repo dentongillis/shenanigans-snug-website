@@ -7,9 +7,14 @@ export type EventType = { id: string; name: string; color: string };
 export type PubEvent = { id: number; date: string; title: string; time: string; kind: string; note: string };
 export type Flyer = { id: number; img: string; title: string; date: string; time: string; end: string; endTime: string; note: string };
 export type DayHours = { open: string; close: string } | null;
+/** The message that opens over the landing page. `until` is the last day it shows; empty means no end. */
+export type Popup = { on: boolean; title: string; message: string; img: string; button: string; link: string; signup: boolean; until: string };
+export type Space = { id: number; name: string; blurb: string; best: string; img: string };
+export type Subscriber = { id: number; email: string; name: string; source: string; createdAt: string };
 export type Settings = {
   announcement: string; ordering: boolean; reservations: boolean; prepMinutes: number;
-  address: string; phone: string; email: string;
+  openingSoon: boolean; popup: Popup;
+  address: string; phone: string; email: string; facebook: string; instagram: string;
   hours: DayHours[]; // index 0 = Sunday
 };
 export type OrderLine = { name: string; option: string; addons: string[]; note: string; qty: number; cents: number };
@@ -23,7 +28,7 @@ export type Reservation = {
 };
 export type Inquiry = {
   id: number; kind: 'party' | 'message'; name: string; email: string; phone: string; date: string;
-  guests: number | null; message: string; status: string; createdAt: string;
+  guests: number | null; message: string; topic: string; status: string; createdAt: string;
 };
 export type Notice = { id: number; kind: string; refId: number; title: string; body: string; read: boolean; createdAt: string };
 export type StaffMember = { userId: string; name: string; role: 'owner' | 'staff' };

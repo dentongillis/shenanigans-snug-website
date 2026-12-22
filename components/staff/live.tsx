@@ -29,14 +29,14 @@ export function TodayPanel() {
   return (
     <>
       <div className="switches">
-        {([['ordering', 'Online ordering'], ['reservations', 'Online reservations']] as const).map(([k, l]) => (
+        {([['ordering', 'Online ordering'], ['reservations', 'Online table booking']] as const).map(([k, l]) => (
           <label key={k} className="switch"><input type="checkbox" role="switch" checked={feed.settings[k]} onChange={e => act('PATCH', 'settings', { [k]: e.target.checked }, `${l} ${e.target.checked ? 'is on' : 'is paused'}`)} /><span><strong>{l}</strong>{feed.settings[k] ? 'On' : 'Paused'}</span></label>))}
         <p className="tally">{done.length} online order{done.length === 1 ? '' : 's'} today, {money(done.reduce((s, o) => s + o.subtotalCents, 0))} before tax</p>
       </div>
       <Section title="Orders in progress" more={() => go('orders')}>{open.length ? <div className="cards">{open.map(o => <OrderCard key={o.id} o={o} />)}</div> : <p>No orders waiting. New ones appear here on their own.</p>}</Section>
-      <Section title="Tables today" more={() => go('reservations')}>{tables.length ? <ul className="rows">{tables.map(r => <TableRow key={r.id} r={r} />)}</ul> : <p>No reservations for today yet.</p>}</Section>
-      {waiting.length > 0 && <Section title="Reservations waiting for an answer" more={() => go('reservations')}><ul className="rows">{waiting.map(r => <TableRow key={r.id} r={r} dated />)}</ul></Section>}
-      {fresh.length > 0 && <Section title="New parties and messages" more={() => go('requests')}><ul className="rows">{fresh.slice(0, 5).map(i => <InquiryRow key={i.id} i={i} />)}</ul></Section>}
+      <Section title="Tables today" more={() => go('bookings')}>{tables.length ? <ul className="rows">{tables.map(r => <TableRow key={r.id} r={r} />)}</ul> : <p>No reservations for today yet.</p>}</Section>
+      {waiting.length > 0 && <Section title="Reservations waiting for an answer" more={() => go('bookings')}><ul className="rows">{waiting.map(r => <TableRow key={r.id} r={r} dated />)}</ul></Section>}
+      {fresh.length > 0 && <Section title="New private events and messages" more={() => go(fresh[0].kind === 'party' ? 'bookings' : 'contacts')}><ul className="rows">{fresh.slice(0, 5).map(i => <InquiryRow key={i.id} i={i} />)}</ul></Section>}
     </>
   );
 }
@@ -99,7 +99,7 @@ function TableRow({ r, dated }: { r: Reservation; dated?: boolean }) {
     </li>
   );
 }
-export function ReservationsPanel() {
+function ReservationsPanel() {
   const { feed, act } = useStaff(), [adding, setAdding] = useState(false), [show, setShow] = useState<'open' | 'all'>('open');
   const list = feed.reservations.filter(r => show === 'all' || (r.date >= feed.today && ['requested', 'confirmed', 'seated'].includes(r.status)));
   const days = [...new Set(list.map(r => r.date))];
@@ -119,18 +119,30 @@ export function ReservationsPanel() {
 }
 
 /* ---------- Parties and messages ---------- */
-function InquiryRow({ i }: { i: Inquiry }) {
+export function InquiryRow({ i }: { i: Inquiry }) {
   const { busy, run } = useBusy(), done = i.status === 'handled';
   const subject = i.kind === 'party' ? `Your party at Shenanigan's Snug, ${fmtDate(i.date, true)}` : "Your message to Shenanigan's Snug";
   return (
     <li className={`row s-${i.status}`}>
-      <div className="who"><strong>{i.kind === 'party' ? `${i.name}: party of ${i.guests}, ${fmtDate(i.date, true)}` : `${i.name}: message`}</strong><span>{i.email} <Phone p={i.phone} /></span>{i.message && <p className="msg">{i.message}</p>}<small>{ago(i.createdAt)}</small></div>
+      <div className="who"><strong>{i.kind === 'party' ? `${i.name}: party of ${i.guests}, ${fmtDate(i.date, true)}` : `${i.name}: message`}</strong><span>{i.email} <Phone p={i.phone} /></span>{i.topic && <em>{i.kind === 'party' ? 'Space: ' : 'About: '}{i.topic}</em>}{i.message && <p className="msg">{i.message}</p>}<small>{ago(i.createdAt)}</small></div>
       <div className="acts"><a className="sbtn main" href={`mailto:${i.email}?subject=${encodeURIComponent(subject)}`}>Reply by email</a>
         <button className="sbtn" disabled={!!busy} onClick={() => run('s', 'PATCH', `inquiries/${i.id}`, { status: done ? 'new' : 'handled' }, done ? 'Moved back to new' : 'Marked as handled')}>{done ? 'Move back to new' : 'Mark handled'}</button></div>
     </li>
   );
 }
-export function InquiriesPanel() {
+export function InquiryList({ kind, empty }: { kind: Inquiry['kind']; empty: string }) {
   const { feed } = useStaff();
-  return <>{(['new', 'handled'] as const).map(s => { const l = feed.inquiries.filter(i => i.status === s); return <section key={s} className="sec"><header><h2>{s === 'new' ? 'New' : 'Handled'}</h2></header>{l.length ? <ul className="rows">{l.map(i => <InquiryRow key={i.id} i={i} />)}</ul> : <p>{s === 'new' ? 'Nothing waiting. Party requests and messages from the website land here.' : 'Nothing handled yet.'}</p>}</section>; })}</>;
+  return <>{(['new', 'handled'] as const).map(s => { const l = feed.inquiries.filter(i => i.kind === kind && i.status === s); return <section key={s} className="sec"><header><h2>{s === 'new' ? 'New' : 'Handled'}</h2></header>{l.length ? <ul className="rows">{l.map(i => <InquiryRow key={i.id} i={i} />)}</ul> : <p>{s === 'new' ? empty : 'Nothing handled yet.'}</p>}</section>; })}</>;
+}
+
+/* ---------- Bookings: tables and private events in one place ---------- */
+export function BookingsPanel() {
+  const { feed } = useStaff(), waiting = feed.inquiries.filter(i => i.kind === 'party' && i.status === 'new').length;
+  const [show, setShow] = useState<'tables' | 'events'>(() => (waiting && !feed.reservations.some(r => r.status === 'requested' && r.date >= feed.today) ? 'events' : 'tables'));
+  return (
+    <>
+      <div className="segs big" role="group" aria-label="Kind of booking"><button type="button" aria-pressed={show === 'tables'} onClick={() => setShow('tables')}>Tables</button><button type="button" aria-pressed={show === 'events'} onClick={() => setShow('events')}>Private events{waiting > 0 && ` (${waiting} new)`}</button></div>
+      {show === 'tables' ? <ReservationsPanel /> : <InquiryList kind="party" empty="No inquiries waiting. Private event requests from the booking page land here." />}
+    </>
+  );
 }
