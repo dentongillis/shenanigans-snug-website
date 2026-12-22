@@ -29,10 +29,11 @@ export function Popup({ p }: { p: P }) {
     return () => clearTimeout(t);
   }, [id]);
   useEffect(() => { if (open && !ref.current?.open) { ref.current?.showModal(); ref.current?.querySelector<HTMLElement>('.popcard')?.focus(); } }, [open]);
-  const seen = () => { setOpen(false); try { sessionStorage.setItem(KEY, id); } catch {} };
+  // Noted straight away: following the button can take the pop-up off the page before it reports closing.
+  const note = () => { try { sessionStorage.setItem(KEY, id); } catch {} }, seen = () => { setOpen(false); note(); };
   if (!open) return null;
   return (
-    <dialog ref={ref} className="pop" aria-labelledby="pop-title" onClose={seen} onClick={e => { const t = e.target as HTMLElement; if (t === ref.current || t.closest('a')) ref.current?.close(); }}>
+    <dialog ref={ref} className="pop" aria-labelledby="pop-title" onClose={seen} onClick={e => { const t = e.target as HTMLElement; if (t === ref.current || t.closest('a')) { note(); ref.current?.close(); } }}>
       <PopupCard p={p} close={() => ref.current?.close()} />
     </dialog>
   );

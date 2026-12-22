@@ -63,6 +63,28 @@ alter table inquiries add column if not exists topic text not null default '';
 create table if not exists spaces (
   id serial primary key, name text not null, blurb text not null default '', best text not null default '', img text not null default '', sort serial);
 alter table spaces add column if not exists bookable boolean not null default true;
+create table if not exists airtable_queue (
+  kind text not null, ref_id int not null, rev int not null default 1, tries int not null default 0, error text not null default '',
+  hold_until timestamptz not null default now(), data jsonb, primary key (kind, ref_id));
+create or replace function airtable_touch() returns trigger language plpgsql as $$
+begin
+  if tg_op = 'DELETE' then
+    insert into airtable_queue (kind, ref_id, data) values (tg_argv[0] || '_gone', old.id, to_jsonb(old)) on conflict do nothing;
+    return old;
+  end if;
+  insert into airtable_queue (kind, ref_id) values (tg_argv[0], new.id) on conflict (kind, ref_id) do update set rev = airtable_queue.rev + 1;
+  return new;
+end $$;
+drop trigger if exists airtable_copy on orders;
+create trigger airtable_copy after insert or update on orders for each row execute function airtable_touch('order');
+drop trigger if exists airtable_copy on reservations;
+create trigger airtable_copy after insert or update on reservations for each row execute function airtable_touch('reservation');
+drop trigger if exists airtable_copy on inquiries;
+create trigger airtable_copy after insert or update on inquiries for each row execute function airtable_touch('inquiry');
+drop trigger if exists airtable_copy on subscribers;
+create trigger airtable_copy after insert or update or delete on subscribers for each row execute function airtable_touch('subscriber');
+insert into airtable_queue (kind, ref_id) select 'order', id from orders union all select 'reservation', id from reservations
+  union all select 'inquiry', id from inquiries union all select 'subscriber', id from subscribers on conflict do nothing;
 `;
 async function seedSpaces(c: Client) {
   if ((await c.query('select 1 from spaces limit 1')).rows.length) return;
@@ -73,7 +95,7 @@ async function prepare(db: Db, exec: (sql: string) => Promise<unknown>) {
   if (url) {
     const { rows } = await db.query(`select to_regclass('public.settings') is not null as ok`);
     if (rows[0].ok && (await db.query('select 1 from settings where id = 1')).rows.length) {
-      const has = async (c: Client) => (await c.query(`select exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'spaces' and column_name = 'bookable') as ok`)).rows[0].ok;
+      const has = async (c: Client) => (await c.query(`select to_regclass('public.airtable_queue') is not null as ok`)).rows[0].ok;
       if (!(await has(db))) await db.tx(async c => {
         await c.query('select pg_advisory_xact_lock(727274)');
         if (await has(c)) return;

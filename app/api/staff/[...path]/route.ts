@@ -4,6 +4,8 @@ import { HttpError, body, json, need, newToken, phone, route, sha, str } from '@
 import { claim, requireStaff, session } from '@/lib/staff-auth';
 import { addDays, azNow, dowOf, isDate, isTime, toMins } from '@/lib/time';
 import type { DayHours, Popup, Settings } from '@/lib/types';
+import { AIRTABLE_ON, airtableStatus, sync, syncNow } from '@/lib/airtable';
+import { after } from 'next/server';
 import { randomInt } from 'node:crypto';
 
 type Ctx = { params: Promise<{ path: string[] }> };
@@ -90,8 +92,12 @@ async function flyerFields(req: Request) {
 }
 function one<T>(rows: T[]) { if (!rows.length) throw new HttpError(404, 'That entry no longer exists.'); return rows[0]; }
 
+let swept = 0;
 const H: Record<string, Handler> = {
-  'GET feed': feed,
+  // The kitchen iPad asks for this all day, so it also picks up anything Airtable missed earlier.
+  'GET feed': async () => { if (AIRTABLE_ON && Date.now() - swept > 60_000) { swept = Date.now(); after(sync); } return feed(); },
+  'GET airtable': airtableStatus,
+  'POST airtable': syncNow,
   'GET content': content,
   'PATCH orders/:id': (req, id) => setStatus('orders', req, id),
   'PATCH reservations/:id': (req, id) => setStatus('reservations', req, id),

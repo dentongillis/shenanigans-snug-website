@@ -22,8 +22,23 @@ export function SettingsPanel() {
         <li>In the iPad&apos;s Settings, open Display &amp; Brightness and set <strong>Auto-Lock</strong> to <strong>Never</strong>. Keep it plugged in and turn the volume up.</li>
         <li>Each time it&apos;s opened, tap <strong>Turn on sound</strong>. New orders ring, and keep ringing every 30 seconds until someone taps Start.</li>
       </ol></div></section>
+      <AirtableCard />
       {me.role === 'owner' && <Team />}
     </>
+  );
+}
+
+type Copy = { on: boolean; waiting: number; error: string };
+function AirtableCard() {
+  const { api, act, say } = useStaff(), [s, setS] = useState<Copy | null>(null), [busy, setBusy] = useState(false);
+  useEffect(() => { api<Copy>('GET', 'airtable').then(setS).catch(e => say(e.message, true)); }, [api, say]);
+  if (!s) return null;
+  const again = async () => { setBusy(true); const r: Copy | null = await act('POST', 'airtable', {}); if (r) { setS(r); say(r.waiting ? r.error || 'Some rows are still waiting' : 'Airtable has everything', !!r.waiting); } setBusy(false); };
+  return (
+    <section className="sec"><header><h2>Airtable copy</h2>{s.on && <button type="button" className="sbtn" disabled={busy} onClick={again}>{busy ? 'Copying' : 'Copy now'}</button>}</header><div className="panelbox">
+      {!s.on ? <p>Not connected. The site works without it. To connect it, add AIRTABLE_TOKEN in Vercel, with the site&apos;s database, then redeploy.</p>
+        : <><p><strong>{s.waiting ? `${s.waiting} waiting to be copied` : 'Up to date'}</strong></p>{s.error && <p className="bad">{s.error}</p>}
+          <p className="hint">Orders, bookings, private events, messages, job applications and newsletter sign-ups are copied to Airtable on their own. Make changes here, not in Airtable: edits there don&apos;t come back.</p></>}</div></section>
   );
 }
 
