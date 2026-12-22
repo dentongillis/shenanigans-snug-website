@@ -22,7 +22,7 @@ export default async function Booking({ searchParams }: { searchParams: Promise<
           <p className="lede">Birthdays, team nights, rehearsal dinners and wakes done right. Take a corner of the bar, the stage or the whole patio, with shared platters, a full buffet or orders off the menu.</p>
           <Btn href="/our-spaces">View our spaces</Btn>
           <h3>Make an inquiry</h3>
-          <PartyForm today={today} spaces={[...spaces.map(x => x.name), 'The whole pub']} space={start.space} />
+          <PartyForm today={today} spaces={[...spaces.filter(x => x.bookable).map(x => x.name), 'The whole pub']} space={start.space} />
         </div>
       </section>
     </>

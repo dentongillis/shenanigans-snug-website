@@ -14,7 +14,7 @@ export default async function Spaces() {
             <article className={i % 2 ? 'flip' : ''} data-rise>
               <img src={x.img} alt={x.name} loading={i ? 'lazy' : undefined} />
               <div><h2><SpaceName name={x.name} /></h2><p>{x.blurb}</p>{x.best && <><h3>The perfect space for</h3><p>{x.best}</p></>}
-                <Btn href={`/booking?space=${encodeURIComponent(x.name)}#private`}>Book this space</Btn></div>
+                {x.bookable ? <Btn href={`/booking?space=${encodeURIComponent(x.name)}#private`}>Book this space</Btn> : <p className="walkup">Just walk up, no booking needed.</p>}</div>
             </article></div>))}
       </section>
     </>

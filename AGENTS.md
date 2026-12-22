@@ -26,7 +26,7 @@ Next.js (App Router), React, plain CSS, Postgres. The owners are not developers,
 - **Being signed in is not being staff.** Clerk sign-up is open to the public, so every staff route goes through `requireStaff`, which checks the `staff` table.
 - **Prices come from the database**, never from the browser. See `priceOrder`.
 - **Never accept a request that can't be stored.** With no `DATABASE_URL`, production refuses requests (503). Previews and local runs use a throwaway in-memory database (`TEMP_DB`), where any signed-in user is an owner because there is nothing private in it.
-- **Schema changes:** add them to `ADDED` in `lib/db.ts`, written so they can run twice, and widen the check in `prepare` that decides whether an existing database needs them (today it looks for the `spaces` table).
+- **Schema changes:** add them to `ADDED` in `lib/db.ts`, written so they can run twice, and widen the check in `prepare` that decides whether an existing database needs them (today it looks for `spaces.bookable`).
 - **Settings** are one JSON row merged over `SEED_SETTINGS`, so a new setting needs a default there and a line in `PATCH settings`.
 - **`openingSoon`** changes the wording on the booking, order, contact and story pages and leaves opening hours out of the search-engine data.
 - **Don't invent** hours, prices, reviews or contact details. Missing contact details show as "coming soon".

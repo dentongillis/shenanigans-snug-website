@@ -55,7 +55,7 @@ function popupFields(v: unknown): Popup {
 async function spaceFields(req: Request) {
   const b = await body(req), img = okImage(b.img);
   if (!img) throw new HttpError(422, 'Add a photo of the space first.');
-  return [need(b.name, 60, 'Enter the name of the space.'), need(b.blurb, 400, 'Describe the space.'), str(b.best, 160), img];
+  return [need(b.name, 60, 'Enter the name of the space.'), need(b.blurb, 400, 'Describe the space.'), str(b.best, 160), img, b.bookable !== false];
 }
 
 async function menuFields(req: Request) {
@@ -172,8 +172,8 @@ const H: Record<string, Handler> = {
   'GET subscribers': async () => q(`select id, email, name, source, created_at as "createdAt" from subscribers order by id desc limit 5000`),
   'DELETE subscribers/:id': async (_r, id) => { await q('delete from subscribers where id = $1', [id]); return { ok: true }; },
 
-  'POST spaces': async req => { await q('insert into spaces (name, blurb, best, img) values ($1,$2,$3,$4)', await spaceFields(req)); return loadSpaces(); },
-  'PUT spaces/:id': async (req, id) => { one(await q('update spaces set name=$1, blurb=$2, best=$3, img=$4 where id=$5 returning id', [...await spaceFields(req), id])); return loadSpaces(); },
+  'POST spaces': async req => { await q('insert into spaces (name, blurb, best, img, bookable) values ($1,$2,$3,$4,$5)', await spaceFields(req)); return loadSpaces(); },
+  'PUT spaces/:id': async (req, id) => { one(await q('update spaces set name=$1, blurb=$2, best=$3, img=$4, bookable=$5 where id=$6 returning id', [...await spaceFields(req), id])); return loadSpaces(); },
   'DELETE spaces/:id': async (_r, id) => { await q('delete from spaces where id = $1', [id]); return loadSpaces(); },
   'PATCH spaces/:id': async (req, id) => {
     const dir = (await body(req)).move === 'up' ? -1 : 1, all = await q('select id, sort from spaces order by sort, id'), i = all.findIndex(s => s.id === id), other = all[i + dir];

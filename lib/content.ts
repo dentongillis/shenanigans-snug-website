@@ -22,7 +22,7 @@ export const loadEvents = async () => (await q('select id, date, title, time, ki
 export const loadTypes = async () => (await q('select id, name, color from event_types order by sort')) as EventType[];
 export const loadFlyers = async () => (await q('select * from flyers order by date, id')).map(flyerRow);
 
-export const loadSpaces = async () => (await q('select id, name, blurb, best, img from spaces order by sort, id')) as Space[];
+export const loadSpaces = async () => (await q('select id, name, blurb, best, img, bookable from spaces order by sort, id')) as Space[];
 
 export const getSpaces = () => orSeed(loadSpaces, () => SEED_SPACES);
 export const getSettings = () => orSeed(loadSettings, () => SEED_SETTINGS);

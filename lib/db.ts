@@ -62,16 +62,18 @@ create table if not exists subscribers (
 alter table inquiries add column if not exists topic text not null default '';
 create table if not exists spaces (
   id serial primary key, name text not null, blurb text not null default '', best text not null default '', img text not null default '', sort serial);
+alter table spaces add column if not exists bookable boolean not null default true;
 `;
 async function seedSpaces(c: Client) {
-  for (const s of SEED_SPACES) await c.query('insert into spaces (name, blurb, best, img) values ($1,$2,$3,$4)', [s.name, s.blurb, s.best, s.img]);
+  if ((await c.query('select 1 from spaces limit 1')).rows.length) return;
+  for (const s of SEED_SPACES) await c.query('insert into spaces (name, blurb, best, img, bookable) values ($1,$2,$3,$4,$5)', [s.name, s.blurb, s.best, s.img, s.bookable]);
 }
 
 async function prepare(db: Db, exec: (sql: string) => Promise<unknown>) {
   if (url) {
     const { rows } = await db.query(`select to_regclass('public.settings') is not null as ok`);
     if (rows[0].ok && (await db.query('select 1 from settings where id = 1')).rows.length) {
-      const has = async (c: Client) => (await c.query(`select to_regclass('public.spaces') is not null as ok`)).rows[0].ok;
+      const has = async (c: Client) => (await c.query(`select exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'spaces' and column_name = 'bookable') as ok`)).rows[0].ok;
       if (!(await has(db))) await db.tx(async c => {
         await c.query('select pg_advisory_xact_lock(727274)');
         if (await has(c)) return;

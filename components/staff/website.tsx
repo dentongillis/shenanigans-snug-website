@@ -35,11 +35,12 @@ function Spaces() {
   const open = (s: Space | 'new') => { setEdit(s); setImg(s === 'new' ? '' : s.img); }, take = (r: Space[] | null) => { if (r) { setContent({ ...c, spaces: r }); setEdit(null); } };
   return (
     <section className="sec"><header><h2>Our spaces</h2>{!edit && <button type="button" className="sbtn main" onClick={() => open('new')}>Add a space</button>}</header>
-      {edit ? <form className="sform panelbox" onSubmit={async e => { e.preventDefault(); take(await act(cur ? 'PUT' : 'POST', cur ? `spaces/${cur.id}` : 'spaces', { ...Object.fromEntries(new FormData(e.currentTarget)), img }, 'Space saved')); }}>
+      {edit ? <form className="sform panelbox" onSubmit={async e => { e.preventDefault(); take(await act(cur ? 'PUT' : 'POST', cur ? `spaces/${cur.id}` : 'spaces', { ...Object.fromEntries(new FormData(e.currentTarget)), bookable: new FormData(e.currentTarget).has('bookable'), img }, 'Space saved')); }}>
         <Picture img={img} set={setImg} label="Photo" />
         <label>Name<input name="name" required maxLength={60} defaultValue={cur?.name} placeholder="The Blarney" /></label>
         <label>Description<textarea name="blurb" rows={3} required maxLength={400} defaultValue={cur?.blurb} /></label>
         <label>The perfect space for (optional)<input name="best" maxLength={160} defaultValue={cur?.best} /></label>
+        <label className="check"><input name="bookable" type="checkbox" defaultChecked={cur?.bookable ?? true} />Guests can book this space (untick for walk-up only)</label>
         <div className="tools"><button className="sbtn main">Save space</button><button type="button" className="sbtn" onClick={() => setEdit(null)}>Go back without saving</button></div></form>
         : <ul className="rows">{c.spaces.map((s, i) => <li key={s.id} className="row"><img className="thumbnail wide" src={s.img} alt="" /><div className="who"><strong>{s.name}</strong><span>{s.blurb}</span></div>
           <button type="button" className="sbtn" disabled={!i} aria-label={`Move ${s.name} earlier`} onClick={async () => take(await act('PATCH', `spaces/${s.id}`, { move: 'up' }))}>↑</button><button type="button" className="sbtn" disabled={i === c.spaces.length - 1} aria-label={`Move ${s.name} later`} onClick={async () => take(await act('PATCH', `spaces/${s.id}`, { move: 'down' }))}>↓</button>
