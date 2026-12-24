@@ -1,8 +1,8 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { BOOKING_DAYS_AHEAD, addDays, azNow, dowOf, fmtTime, tableTimes } from '@/lib/time';
-import type { DayHours } from '@/lib/types';
+import { addDays, azNow, dayBlocked, firstOpen, fmtTime, lastBookable, tableTimes } from '@/lib/time';
+import type { Rules } from '@/lib/types';
 
 export async function send(url: string, data: unknown): Promise<any> {
   let r: Response;
@@ -26,9 +26,10 @@ function useSend(url: string, done: (r: any) => void) {
 }
 const guestsLabel = (n: number) => `${n} guest${n === 1 ? '' : 's'}`;
 /** The first day with a table free, so the form never opens on a day with nothing to offer. */
-function firstDay(hours: DayHours[], today: string) {
-  for (let i = 0; i < 14; i++) if (tableTimes(hours, addDays(today, i), azNow()).length) return addDays(today, i);
-  return today;
+function firstDay(rules: Rules, today: string) {
+  const from = firstOpen(rules, today);
+  for (let i = 0; i < 60; i++) if (tableTimes(rules, addDays(from, i), azNow()).length) return addDays(from, i);
+  return from;
 }
 const prefer = (times: string[]) => times.find(t => t >= '18:00') ?? times[0] ?? '';
 
@@ -37,18 +38,18 @@ const ICON = {
 };
 const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" /></svg>;
 
-export function QuickReserve({ hours, today }: { hours: DayHours[]; today: string }) {
+export function QuickReserve({ rules, today }: { rules: Rules; today: string }) {
   const router = useRouter();
-  const [date, setDate] = useState(() => firstDay(hours, today)), times = tableTimes(hours, date, azNow());
+  const [date, setDate] = useState(() => firstDay(rules, today)), times = tableTimes(rules, date, azNow());
   const [time, setTime] = useState(() => prefer(times));
   return (
     <form className="quick" aria-labelledby="quick-t" onSubmit={e => { e.preventDefault(); const v = vals(e.currentTarget); router.push(`/booking?${new URLSearchParams(v)}#table`); }}>
       <p id="quick-t">Make a booking</p>
       <div>
         <label><Icon d={ICON.guests} /><span className="sr">Guests</span><select name="guests" defaultValue="2">{[1, 2, 3, 4, 5, 6, 7, 8].map(n => <option key={n} value={n}>{n === 1 ? '1 person' : `${n} people`}</option>)}</select></label>
-        <label><Icon d={ICON.date} /><span className="sr">Date</span><input name="date" type="date" required value={date} min={today} max={addDays(today, BOOKING_DAYS_AHEAD)} onChange={e => setDate(e.target.value)} /></label>
+        <label><Icon d={ICON.date} /><span className="sr">Date</span><input name="date" type="date" required value={date} min={firstOpen(rules, today)} max={lastBookable(rules, today)} onChange={e => setDate(e.target.value)} /></label>
         <label><Icon d={ICON.time} /><span className="sr">Time</span><select name="time" value={times.includes(time) ? time : prefer(times)} onChange={e => setTime(e.target.value)} suppressHydrationWarning>
-          {times.map(t => <option key={t} value={t}>{fmtTime(t)}</option>)}{!times.length && <option value="">Closed that day</option>}</select></label>
+          {times.map(t => <option key={t} value={t}>{fmtTime(t)}</option>)}{!times.length && <option value="">No tables that day</option>}</select></label>
         <button type="submit">Find a table</button>
       </div>
     </form>
@@ -69,20 +70,21 @@ export function NewsletterForm({ source, name }: { source: 'popup' | 'contact' |
   );
 }
 
-export function ReserveForm({ hours, today, start }: { hours: DayHours[]; today: string; start: { date?: string; time?: string; guests?: string } }) {
+export function ReserveForm({ rules, today, start }: { rules: Rules; today: string; start: { date?: string; time?: string; guests?: string } }) {
   const router = useRouter();
-  const [date, setDate] = useState(() => (start.date && tableTimes(hours, start.date, azNow()).length ? start.date : firstDay(hours, today)));
-  const times = tableTimes(hours, date, azNow());
-  const [time, setTime] = useState(start.time ?? '');
+  const [date, setDate] = useState(() => (start.date && tableTimes(rules, start.date, azNow()).length ? start.date : firstDay(rules, today)));
+  const times = tableTimes(rules, date, azNow());
+  const [time, setTime] = useState(start.time ?? ''), why = date ? dayBlocked(rules, date, 'tables') : '';
   const s = useSend('/api/reservations', r => router.push(`/confirmation/${r.token}`));
   return (
     <form className="form" onSubmit={e => { e.preventDefault(); s.submit(vals(e.currentTarget)); }}>
       <div className="two">
-        <label>Date<input name="date" type="date" required value={date} min={today} max={addDays(today, BOOKING_DAYS_AHEAD)} onChange={e => setDate(e.target.value)} /></label>
+        <label>Date<input name="date" type="date" required value={date} min={firstOpen(rules, today)} max={lastBookable(rules, today)} onChange={e => setDate(e.target.value)} /></label>
         <label>Guests<select name="guests" defaultValue={/^[1-8]$/.test(start.guests ?? '') ? start.guests : '2'}>{[1, 2, 3, 4, 5, 6, 7, 8].map(n => <option key={n} value={n}>{guestsLabel(n)}</option>)}</select></label>
       </div>
       <label>Time<select name="time" required value={times.includes(time) ? time : prefer(times)} onChange={e => setTime(e.target.value)} suppressHydrationWarning>
-        {times.map(t => <option key={t} value={t}>{fmtTime(t)}</option>)}{!times.length && <option value="">{date && hours[dowOf(date)] ? 'No tables left that day' : 'Closed that day'}</option>}</select></label>
+        {times.map(t => <option key={t} value={t}>{fmtTime(t)}</option>)}{!times.length && <option value="">No tables that day</option>}</select></label>
+      {why && <p className="err" role="status">{why}</p>}
       <div className="two">
         <label>Name<input name="name" autoComplete="name" maxLength={80} required /></label>
         <label>Mobile number<input name="phone" type="tel" autoComplete="tel" required /></label>

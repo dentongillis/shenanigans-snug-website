@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { money } from '@/lib/order';
-import { azNow, fmtDate, fmtTime, pad } from '@/lib/time';
+import { azNow, fmtDate, fmtTime, fmtWhen, pad } from '@/lib/time';
 import type { MenuItem, Order, Reservation } from '@/lib/types';
 import { useStaff, type Tab } from './app';
 import { ORDER_LABEL } from './live';
@@ -90,7 +90,7 @@ export function PadView({ close }: { close: (t?: Tab) => void }) {
             {r.status === 'requested' ? <button type="button" onClick={() => table(r, 'confirmed', 'confirmed')}>Confirm</button> : <button type="button" onClick={() => table(r, 'seated', 'seated')}>Seat</button>}</li>)}</ul> : <p className="pad-none">{seated.length ? 'Everyone is seated.' : 'No tables booked.'}</p>}
           {seated.length > 0 && <p className="pad-none">Seated: {seated.map(r => `${r.name}, ${r.guests}`).join('; ')}</p>}</section>
         <section><h2>Sold out</h2>{feed.out.length > 0 && <ul className="pad-out">{feed.out.map(i => <li key={i.id}>{i.name}</li>)}</ul>}<button type="button" className="pad-wide" onClick={() => setOut(true)}>{feed.out.length ? 'Change sold out dishes' : 'Mark a dish sold out'}</button></section>
-        <section><h2>On today</h2>{feed.onToday.length ? <ul>{feed.onToday.map(e => <li key={e.id} className="pad-event"><i style={{ background: e.color }} /><p><b>{fmtTime(e.time)}</b> {e.title}</p></li>)}</ul> : <p className="pad-none">Nothing on the calendar.</p>}</section>
+        <section><h2>On today</h2>{feed.onToday.length ? <ul>{feed.onToday.map(e => <li key={e.id} className="pad-event"><i style={{ background: e.color }} /><p><b>{fmtWhen(e)}</b> {e.title}</p></li>)}</ul> : <p className="pad-none">Nothing on the calendar.</p>}</section>
         {asks.length > 0 && <section><h2>Waiting for an answer</h2>{asks.map(([t, n, what, tail]) => <button key={what} type="button" className="pad-wide" onClick={() => close(t)}>{n} {what}{n === 1 ? '' : 's'} {tail}</button>)}</section>}
       </aside>
       {out && <SoldOut close={() => setOut(false)} />}

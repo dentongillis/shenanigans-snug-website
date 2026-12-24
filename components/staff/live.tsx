@@ -1,9 +1,10 @@
 'use client';
 import { useState } from 'react';
 import { money } from '@/lib/order';
-import { azNow, fmtDate, fmtTime } from '@/lib/time';
+import { azNow, fmtDate, fmtTime, fmtWhen } from '@/lib/time';
 import type { Inquiry, Order, Reservation } from '@/lib/types';
 import { useStaff, type Tab } from './app';
+import { OrderingSwitch, RulesPanel, TablesSwitch } from './rules';
 
 export function ago(iso: string) {
   const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60_000));
@@ -37,14 +38,13 @@ export function TodayPanel() {
         {tile('contacts', notes, notes === 1 ? 'new message' : 'new messages', 'Notes and job applications', true)}
       </div>
       <div className="switches">
-        {([['ordering', 'Online ordering'], ['reservations', 'Online table booking']] as const).map(([k, l]) => (
-          <label key={k} className="switch"><input type="checkbox" role="switch" checked={feed.settings[k]} onChange={e => act('PATCH', 'settings', { [k]: e.target.checked }, `${l} ${e.target.checked ? 'is on' : 'is paused'}`)} /><span><strong>{l}</strong>{!feed.settings[k] ? 'Paused' : k === 'ordering' && feed.settings.openingSoon && !feed.preview ? 'Ready: starts when you switch off “Opening soon” in Website' : 'On'}</span></label>))}
+        <OrderingSwitch /><TablesSwitch />
         <button type="button" className="sbtn" onClick={openPad}>Open the iPad view</button>
       </div>
       <Section title="Orders in progress" more={() => go('orders')}>{open.length ? <div className="cards">{open.map(o => <OrderCard key={o.id} o={o} />)}</div> : <p>No orders waiting. New ones appear here on their own.</p>}</Section>
       <Section title="Tables today" more={() => go('bookings')}>{tables.length ? <ul className="rows">{tables.map(r => <TableRow key={r.id} r={r} />)}</ul> : <p>No reservations for today yet.</p>}</Section>
       <div className="pair">
-        <Section title="On today" all="Open the calendar" more={() => go('calendar')}>{feed.onToday.length ? <ul className="rows">{feed.onToday.map(e => <li key={e.id} className="row"><i className="dot" style={{ background: e.color }} /><div className="who"><strong>{e.title}</strong><span>{fmtTime(e.time)}</span></div></li>)}</ul> : <p>Nothing on the calendar today.</p>}</Section>
+        <Section title="On today" all="Open the calendar" more={() => go('calendar')}>{feed.onToday.length ? <ul className="rows">{feed.onToday.map(e => <li key={e.id} className="row"><i className="dot" style={{ background: e.color }} /><div className="who"><strong>{e.title}</strong><span>{fmtWhen(e)}</span></div></li>)}</ul> : <p>Nothing on the calendar today.</p>}</Section>
         <Section title="Sold out" all="Open the menu" more={() => go('menu')}>{feed.out.length ? <ul className="rows">{feed.out.map(i => <li key={i.id} className="row"><div className="who"><strong>{i.name}</strong></div><button type="button" className="sbtn" onClick={async () => { if (await act('PATCH', `menu/${i.id}`, { out: false }, `${i.name} is back on`)) refresh(); }}>Put it back on</button></li>)}</ul> : <p>Everything on the menu is available.</p>}</Section>
       </div>
       {waiting.length > 0 && <Section title="Reservations waiting for an answer" more={() => go('bookings')}><ul className="rows">{waiting.map(r => <TableRow key={r.id} r={r} dated />)}</ul></Section>}
@@ -82,6 +82,7 @@ export function OrdersPanel() {
   const { feed } = useStaff(), past = feed.orders.filter(o => ['completed', 'cancelled'].includes(o.status)).sort((a, b) => b.id - a.id), { run, busy } = useBusy();
   return (
     <>
+      <div className="switches"><OrderingSwitch /></div>
       <div className="board">{(['new', 'preparing', 'ready'] as const).map(s => { const list = feed.orders.filter(o => o.status === s); return (
         <section key={s}><h2>{ORDER_LABEL[s]} <span>{list.length}</span></h2>{list.map(o => <OrderCard key={o.id} o={o} />)}{!list.length && <p>{s === 'new' ? 'No new orders.' : s === 'preparing' ? 'Nothing being made.' : 'Nothing waiting for pickup.'}</p>}</section>); })}</div>
       <section className="sec"><header><h2>Finished in the last 14 days</h2></header>
@@ -150,11 +151,11 @@ export function InquiryList({ match, empty }: { match: (i: Inquiry) => boolean; 
 /* ---------- Bookings: tables and private events in one place ---------- */
 export function BookingsPanel() {
   const { feed } = useStaff(), waiting = feed.inquiries.filter(i => i.kind === 'party' && i.status === 'new').length;
-  const [show, setShow] = useState<'tables' | 'events'>(() => (waiting && !feed.reservations.some(r => r.status === 'requested' && r.date >= feed.today) ? 'events' : 'tables'));
+  const [show, setShow] = useState<'tables' | 'events' | 'rules'>(() => (waiting && !feed.reservations.some(r => r.status === 'requested' && r.date >= feed.today) ? 'events' : 'tables'));
   return (
     <>
-      <div className="segs big" role="group" aria-label="Kind of booking"><button type="button" aria-pressed={show === 'tables'} onClick={() => setShow('tables')}>Tables</button><button type="button" aria-pressed={show === 'events'} onClick={() => setShow('events')}>Private events{waiting > 0 && ` (${waiting} new)`}</button></div>
-      {show === 'tables' ? <ReservationsPanel /> : <InquiryList match={i => i.kind === 'party'} empty="No inquiries waiting. Private event requests from the booking page land here." />}
+      <div className="segs big" role="group" aria-label="Kind of booking"><button type="button" aria-pressed={show === 'tables'} onClick={() => setShow('tables')}>Tables</button><button type="button" aria-pressed={show === 'events'} onClick={() => setShow('events')}>Private events{waiting > 0 && ` (${waiting} new)`}</button><button type="button" aria-pressed={show === 'rules'} onClick={() => setShow('rules')}>Days and rules</button></div>
+      {show === 'rules' ? <RulesPanel /> : show === 'tables' ? <ReservationsPanel /> : <InquiryList match={i => i.kind === 'party'} empty="No inquiries waiting. Private event requests from the booking page land here." />}
     </>
   );
 }

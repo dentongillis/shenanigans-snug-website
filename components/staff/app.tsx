@@ -10,7 +10,7 @@ import { CalendarPanel, MenuPanel } from './content';
 import { SettingsPanel } from './settings';
 import { WebsitePanel } from './website';
 
-export type Feed = { settings: Settings; orders: Order[]; reservations: Reservation[]; inquiries: Inquiry[]; notices: Notice[]; unread: number; today: string; preview: boolean; onToday: { id: number; title: string; time: string; note: string; color: string }[]; out: { id: number; name: string }[] };
+export type Feed = { settings: Settings; orders: Order[]; reservations: Reservation[]; inquiries: Inquiry[]; notices: Notice[]; unread: number; today: string; preview: boolean; onToday: { id: number; title: string; time: string; end: string; note: string; color: string }[]; out: { id: number; name: string }[] };
 export type Content = { spaces: Space[]; menu: MenuItem[]; events: PubEvent[]; types: EventType[]; flyers: Flyer[] };
 type Session = { me: StaffMember | null; needsOwner: boolean; setupReady: boolean };
 export type Tab = 'today' | 'orders' | 'bookings' | 'contacts' | 'calendar' | 'menu' | 'website' | 'settings';

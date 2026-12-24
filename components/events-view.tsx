@@ -1,13 +1,13 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { MONTHS, fmtDate, fmtTime } from '@/lib/time';
-import type { EventType, Flyer, PubEvent } from '@/lib/types';
+import { MONTHS, azNow, fmtDate, fmtTime, fmtWhen, tableTimes } from '@/lib/time';
+import type { EventType, Flyer, PubEvent, Rules } from '@/lib/types';
 import { MonthGrid, MonthNav, type YM, monthName, typeOf, ymOf } from './calendar';
 
 function EventRow({ e, types }: { e: PubEvent; types: EventType[] }) {
   const t = typeOf(types, e.kind);
-  return <li><i style={{ background: t.color }} /><div><strong>{e.title}</strong><span>{fmtTime(e.time)}, {t.name.toLowerCase()}</span>{e.note && <p>{e.note}</p>}</div></li>;
+  return <li><i style={{ background: t.color }} /><div><strong>{e.title}</strong><span>{fmtWhen(e)}, {t.name.toLowerCase()}</span>{e.note && <p>{e.note}</p>}</div></li>;
 }
 
 /** Flyer on the front, details on the back. Turns on hover, tap or Enter. */
@@ -26,8 +26,10 @@ function FlyerCard({ f, today }: { f: Flyer; today: string }) {
   );
 }
 
-export function EventsView({ events, types, flyers, today }: { events: PubEvent[]; types: EventType[]; flyers: Flyer[]; today: string }) {
-  const [view, setView] = useState<YM>(ymOf(today)), [picked, setPicked] = useState(today), [mode, setMode] = useState<'cal' | 'list'>('cal'), [msg, setMsg] = useState('');
+export function EventsView({ events, types, flyers, today, rules }: { events: PubEvent[]; types: EventType[]; flyers: Flyer[]; today: string; rules: Rules | null }) {
+  // Opens on the next day with something on, so nobody lands on an empty month.
+  const next = events.find(e => e.date >= today)?.date ?? today;
+  const [view, setView] = useState<YM>(ymOf(next)), [picked, setPicked] = useState(next), [mode, setMode] = useState<'cal' | 'list'>('cal'), [msg, setMsg] = useState('');
   const inMonth = events.filter(e => { const v = ymOf(e.date); return v.y === view.y && v.m === view.m; });
   const upcoming = inMonth.filter(e => e.date >= today), list = upcoming.length ? upcoming : inMonth;
   const byDay = [...new Set(list.map(e => e.date))], day = events.filter(e => e.date === picked);
@@ -52,7 +54,7 @@ export function EventsView({ events, types, flyers, today }: { events: PubEvent[
           <div className="cal-side">
             <div className="dayview" aria-live="polite"><h3>{fmtDate(picked, true)}</h3>
               {day.length ? <ul className="evs">{day.map(e => <EventRow key={e.id} e={e} types={types} />)}</ul> : <p>Nothing on the calendar for this day.</p>}
-              {picked >= today && <Link className="btn main" href={`/booking?date=${picked}#table`}>Book a table for this day</Link>}</div>
+              {rules && tableTimes(rules, picked, azNow()).length > 0 && <Link className="btn main" href={`/booking?date=${picked}#table`}>Book a table for this day</Link>}</div>
             {flyers.length > 0 && <div className="flyers"><h3>Event flyers</h3><div>{flyers.map(f => <FlyerCard key={f.id} f={f} today={today} />)}</div></div>}
           </div>
         </div>

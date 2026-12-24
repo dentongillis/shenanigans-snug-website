@@ -29,7 +29,8 @@ Next.js (App Router), React, plain CSS, Postgres. The owners are not developers,
 - **Schema changes:** add them to `ADDED` in `lib/db.ts`, written so they can run twice, and widen the check in `prepare` that decides whether an existing database needs them (today it looks for `airtable_queue`).
 - **Settings** are one JSON row merged over `SEED_SETTINGS`, so a new setting needs a default there and a line in `PATCH settings`.
 - **`openingSoon`** changes the wording on the booking, order, contact and story pages and leaves opening hours out of the search-engine data.
-- **Taking orders** depends on `canOrder` in `lib/content.ts`: the ordering switch is on, and the pub is open for business (or it is a preview).
+- **Taking orders** depends only on `settings.ordering`. **When** guests can book or pick up comes from `Rules` in `lib/types.ts` (hours, `opensOn`/`opensAt`, `daysOff`, `noTables`), read by `dayBlocked`, `tableTimes` and `pickupSlots` in `lib/time.ts`. The API routes check the same functions, so never test hours on their own.
+- **Repeating events** are stored as one row per date with a shared `series`. `repeatDates` in `lib/time.ts` works out the dates for both the form and the API.
 - **Airtable** (`lib/airtable.ts`) gets a one-way copy. Database triggers queue every change to orders, reservations, inquiries and subscribers, and `sync` sends them after the response. Never make a guest wait for Airtable, and never read from it. A new column to copy needs a field in the base and its field id here.
 - **The iPad view** (`components/staff/pad.tsx`) must fit 1024 by 768 and 768 by 1024 without scrolling the page. Buttons are at least 44px, and every status change offers Undo.
 - **Don't invent** hours, prices, reviews or contact details. Missing contact details show as "coming soon".

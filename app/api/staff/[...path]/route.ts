@@ -2,8 +2,8 @@ import { flyerRow, loadEvents, loadFlyers, loadMenu, loadSettings, loadSpaces, l
 import { TEMP_DB, q } from '@/lib/db';
 import { HttpError, body, json, need, newToken, phone, route, sha, str } from '@/lib/http';
 import { claim, requireStaff, session } from '@/lib/staff-auth';
-import { addDays, azNow, dowOf, isDate, isTime, toMins } from '@/lib/time';
-import type { DayHours, Popup, Settings } from '@/lib/types';
+import { addDays, azNow, isDate, isTime, REPEAT_MAX, repeatDates, toMins, type Every } from '@/lib/time';
+import type { DayHours, DayOff, Popup, Settings } from '@/lib/types';
 import { AIRTABLE_ON, airtableStatus, sync, syncNow } from '@/lib/airtable';
 import { after } from 'next/server';
 import { randomInt } from 'node:crypto';
@@ -39,7 +39,7 @@ async function feed() {
     q(`select id, kind, name, email, phone, date, guests, message, topic, status, created_at as "createdAt" from inquiries order by id desc limit 200`),
     q(`select id, kind, ref_id as "refId", title, body, read_at is not null as read, created_at as "createdAt" from notifications order by id desc limit 40`),
     q('select count(*)::int as n from notifications where read_at is null'),
-    q(`select e.id, e.title, e.time, e.note, coalesce(t.color, '#cfd6cf') as color from events e left join event_types t on t.id = e.kind where e.date = $1 order by e.time, e.id`, [today]),
+    q(`select e.id, e.title, e.time, e.end_time as "end", e.note, coalesce(t.color, '#cfd6cf') as color from events e left join event_types t on t.id = e.kind where e.date = $1 order by e.time, e.id`, [today]),
     q('select id, name from menu_items where sold_out order by name'),
   ]);
   return { settings, orders, reservations, inquiries, notices, unread: unread[0].n, onToday, out, today, preview: TEMP_DB };
@@ -72,16 +72,37 @@ async function menuFields(req: Request) {
     str(b.desc, 600), str(b.addons, 300), JSON.stringify(opts), okImage(b.img), b.out === true, b.online === true];
 }
 async function eventFields(req: Request) {
-  const b = await body(req), date = str(b.date, 10), time = str(b.time, 5), kind = str(b.kind, 40);
+  const b = await body(req), date = str(b.date, 10), time = str(b.time, 5), kind = str(b.kind, 40), end = b.late === 'on' ? 'late' : str(b.end, 5);
   if (!isDate(date)) throw new HttpError(422, 'Choose a date.');
   if (time && !isTime(time)) throw new HttpError(422, 'Choose a time, or leave it empty for all day.');
+  if (end && !time) throw new HttpError(422, 'Choose when it starts too.');
+  if (end && end !== 'late' && !isTime(end)) throw new HttpError(422, 'Check when it ends.');
   if (!(await q('select 1 from event_types where id = $1', [kind])).length) throw new HttpError(422, 'Choose an event type.');
-  return { vals: [date, need(b.title, 120, 'Enter the event name.'), time, kind, str(b.note, 400)], weeks: Math.min(52, Math.max(1, Math.floor(Number(b.weeks) || 1))), later: b.later === 'on' };
+  return { vals: [date, need(b.title, 120, 'Enter the event name.'), time, end, kind, str(b.note, 400)], b, later: b.later === 'on' };
 }
-/** The rest of a weekly run: same name, same day of the week, after this one. */
-async function laterOnes(id: number) {
-  const e = one(await q('select date, title from events where id = $1', [id]));
-  return (await q('select id, date from events where title = $1 and date > $2', [e.title, e.date])).filter(x => dowOf(x.date) === dowOf(e.date));
+/** The dates to add. One date, unless it repeats. */
+function eventDates(start: string, b: Record<string, unknown>): string[] {
+  const every = str(b.every, 20) as Every, until = str(b.until, 10);
+  if (!every) return [start];
+  if (!['day', 'week', '2weeks', 'month-weekday', 'month-date'].includes(every)) throw new HttpError(422, 'Choose how often it repeats.');
+  if (until && (!isDate(until) || until < start)) throw new HttpError(422, 'The last date must be on or after the first one.');
+  const days = (Array.isArray(b.days) ? b.days : []).map(Number).filter(d => Number.isInteger(d) && d >= 0 && d <= 6);
+  const dates = repeatDates(start, { every, days, until });
+  if (!dates.length) throw new HttpError(422, 'None of those days fall before the last date. Check the days and the dates.');
+  if (dates.length > REPEAT_MAX) throw new HttpError(422, `That adds more than ${REPEAT_MAX} dates. Choose an earlier last date.`);
+  return dates;
+}
+/** The rest of a repeating event, after this one. */
+const laterOnes = (id: number) => q(`select l.id, l.date from events e join events l on l.series = e.series and l.date > e.date where e.id = $1 and e.series <> ''`, [id]);
+
+const dayList = (v: unknown) => [...new Set((Array.isArray(v) ? v : []).map(Number).filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort();
+function daysOff(v: unknown): DayOff[] {
+  return (Array.isArray(v) ? v : []).slice(0, 200).map((d: any, i) => {
+    const from = str(d?.from, 10), to = str(d?.to, 10) || from;
+    if (!isDate(from) || !isDate(to)) throw new HttpError(422, 'Choose the day.');
+    if (to < from) throw new HttpError(422, 'The last day must be on or after the first day.');
+    return { id: str(d.id, 20) || `d${i}`, from, to, reason: str(d.reason, 80), closed: d.closed === true };
+  }).sort((a, b) => a.from.localeCompare(b.from));
 }
 async function flyerFields(req: Request) {
   const b = await body(req), date = str(b.date, 10), end = str(b.end, 10), time = str(b.time, 5), endTime = str(b.endTime, 5), img = okImage(b.img);
@@ -122,6 +143,10 @@ const H: Record<string, Handler> = {
     if ('ordering' in b) next.ordering = b.ordering === true;
     if ('reservations' in b) next.reservations = b.reservations === true;
     if ('openingSoon' in b) next.openingSoon = b.openingSoon === true;
+    if ('opensOn' in b) { next.opensOn = str(b.opensOn, 10); if (next.opensOn && !isDate(next.opensOn)) throw new HttpError(422, 'Check the first day.'); }
+    if ('opensAt' in b) { next.opensAt = str(b.opensAt, 5); if (next.opensAt && !isTime(next.opensAt)) throw new HttpError(422, 'Check the time.'); }
+    if ('daysOff' in b) next.daysOff = daysOff(b.daysOff);
+    if ('noTables' in b) next.noTables = dayList(b.noTables);
     if ('popup' in b) next.popup = popupFields(b.popup);
     if ('facebook' in b) next.facebook = site(b.facebook, 'Facebook');
     if ('instagram' in b) next.instagram = site(b.instagram, 'Instagram');
@@ -157,17 +182,17 @@ const H: Record<string, Handler> = {
   'DELETE menu/:id': async (_r, id) => { await q('delete from menu_items where id = $1', [id]); return { ok: true }; },
 
   'POST events': async req => {
-    const { vals, weeks } = await eventFields(req);
-    for (let i = 0; i < weeks; i++) await q('insert into events (date, title, time, kind, note) values ($1,$2,$3,$4,$5)', [addDays(vals[0], i * 7), ...vals.slice(1)]);
+    const { vals, b } = await eventFields(req), dates = eventDates(vals[0], b);
+    await q('insert into events (date, title, time, end_time, kind, note, series) select d, $2, $3, $4, $5, $6, $7 from unnest($1::text[]) d', [dates, ...vals.slice(1), dates.length > 1 ? newToken() : '']);
     return loadEvents();
   },
   'PUT events/:id': async (req, id) => {
     const { vals, later } = await eventFields(req), run = later ? await laterOnes(id) : [];
     const old = one(await q('select date from events where id = $1', [id]));
-    await q('update events set date=$1, title=$2, time=$3, kind=$4, note=$5 where id=$6', [...vals, id]);
+    await q('update events set date=$1, title=$2, time=$3, end_time=$4, kind=$5, note=$6 where id=$7', [...vals, id]);
     // A new date moves the later ones by the same number of days, so a Wednesday night can become a Thursday night.
     const days = Math.round((Date.parse(vals[0]) - Date.parse(old.date)) / 86400_000);
-    for (const e of run) await q('update events set date=$1, title=$2, time=$3, kind=$4, note=$5 where id=$6', [addDays(e.date, days), ...vals.slice(1), e.id]);
+    for (const e of run) await q('update events set date=$1, title=$2, time=$3, end_time=$4, kind=$5, note=$6 where id=$7', [addDays(e.date, days), ...vals.slice(1), e.id]);
     return loadEvents();
   },
   'DELETE series/:id': async (_r, id) => { await q('delete from events where id = any($1::int[])', [[id, ...(await laterOnes(id)).map(e => e.id)]]); return loadEvents(); },

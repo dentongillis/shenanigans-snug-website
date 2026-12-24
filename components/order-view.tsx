@@ -69,6 +69,7 @@ export function OrderView({ menu, slots }: { menu: MenuItem[]; slots: Slot[] }) 
               <label>Mobile number<input name="phone" type="tel" autoComplete="tel" required /></label>
               <label>Note for the kitchen <small>Optional</small><input name="note" maxLength={400} /></label>
               <Trap />
+              {!slots.length && <p className="err" role="status">There are no pickup times right now. Please check back soon.</p>}
               {error && <p className="err" role="alert">{error}</p>}
               <button className="btn main" type="submit" disabled={busy || !slots.length}>{busy ? 'Placing your order' : `Place order, ${money(total)}`}</button>
             </form>

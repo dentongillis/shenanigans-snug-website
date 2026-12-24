@@ -4,9 +4,12 @@ export type MenuItem = {
   addons: string; opts: Opt[]; img: string; out: boolean; online: boolean;
 };
 export type EventType = { id: string; name: string; color: string };
-export type PubEvent = { id: number; date: string; title: string; time: string; kind: string; note: string };
+/** `end` is a time, 'late' for "Noon on", or empty. Events made together by repeating share a `series`. */
+export type PubEvent = { id: number; date: string; title: string; time: string; end: string; kind: string; note: string; series: string };
 export type Flyer = { id: number; img: string; title: string; date: string; time: string; end: string; endTime: string; note: string };
 export type DayHours = { open: string; close: string } | null;
+/** Days guests can't book online. `closed` also stops pickup orders. Guests see the reason. */
+export type DayOff = { id: string; from: string; to: string; reason: string; closed: boolean };
 /** The message that opens over the landing page. `until` is the last day it shows; empty means no end. */
 /** With a `date`, the pop-up becomes an announcement: the title sits small above the date in big letters. */
 export type Popup = { on: boolean; title: string; date?: string; message: string; img: string; button: string; link: string; signup: boolean; until: string };
@@ -17,7 +20,12 @@ export type Settings = {
   openingSoon: boolean; popup: Popup;
   address: string; phone: string; email: string; facebook: string; instagram: string;
   hours: DayHours[]; // index 0 = Sunday
+  /** Nothing can be booked or picked up before this day and time. Empty means no limit. */
+  opensOn: string; opensAt: string;
+  daysOff: DayOff[]; noTables: number[]; // weekdays without online table booking, 0 = Sunday
 };
+/** What decides which days and times guests can choose. */
+export type Rules = Pick<Settings, 'hours' | 'opensOn' | 'opensAt' | 'daysOff' | 'noTables'>;
 export type OrderLine = { name: string; option: string; addons: string[]; note: string; qty: number; cents: number };
 export type Order = {
   id: number; name: string; phone: string; pickup: string; pickupAt: string; items: OrderLine[];

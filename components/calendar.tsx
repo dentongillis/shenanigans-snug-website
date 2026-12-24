@@ -1,5 +1,5 @@
 'use client';
-import { DAYS, MONTHS, fmtTime, pad } from '@/lib/time';
+import { DAYS, MONTHS, fmtWhen, pad } from '@/lib/time';
 import type { EventType, PubEvent } from '@/lib/types';
 
 export const inkOn = (hex: string) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#12241a' : '#ffffff'; };
@@ -13,7 +13,7 @@ export function MonthNav({ view, set }: { view: YM; set: (v: YM) => void }) {
   return <div className="month-nav"><button type="button" aria-label="Previous month" onClick={() => set(shift(view, -1))}>‹</button><h2 aria-live="polite">{monthName(view)}</h2><button type="button" aria-label="Next month" onClick={() => set(shift(view, 1))}>›</button></div>;
 }
 
-export function MonthGrid({ view, events, types, today, picked, onPick }: { view: YM; events: PubEvent[]; types: EventType[]; today: string; picked: string; onPick: (d: string) => void }) {
+export function MonthGrid({ view, events, types, today, picked, onPick, off }: { view: YM; events: PubEvent[]; types: EventType[]; today: string; picked: string; onPick: (d: string) => void; /** Staff only: marks days guests can't book. */ off?: (d: string) => boolean }) {
   const first = new Date(Date.UTC(view.y, view.m, 1)).getUTCDay(), days = new Date(Date.UTC(view.y, view.m + 1, 0)).getUTCDate();
   return (
     <div className="cal">
@@ -22,10 +22,10 @@ export function MonthGrid({ view, events, types, today, picked, onPick }: { view
       {Array.from({ length: days }, (_, i) => {
         const date = `${view.y}-${pad(view.m + 1)}-${pad(i + 1)}`, on = events.filter(e => e.date === date);
         return (
-          <button key={date} type="button" className={`day${date === today ? ' today' : ''}`} aria-pressed={date === picked} onClick={() => onPick(date)}
-            aria-label={`${MONTHS[view.m]} ${i + 1}, ${on.length ? on.map(e => `${e.title} ${fmtTime(e.time)}`).join('; ') : 'nothing scheduled'}`}>
+          <button key={date} type="button" className={`day${date === today ? ' today' : ''}${off?.(date) ? ' nobook' : ''}`} aria-pressed={date === picked} onClick={() => onPick(date)}
+            aria-label={`${MONTHS[view.m]} ${i + 1}, ${on.length ? on.map(e => `${e.title} ${fmtWhen(e)}`).join('; ') : 'nothing scheduled'}${off?.(date) ? ', no table bookings' : ''}`}>
             <b>{i + 1}</b>
-            {on.map(e => { const c = typeOf(types, e.kind).color; return <span key={e.id} style={{ background: c, color: inkOn(c) }}>{e.time && <i>{fmtTime(e.time)} </i>}{e.title}</span>; })}
+            {on.map(e => { const c = typeOf(types, e.kind).color; return <span key={e.id} style={{ background: c, color: inkOn(c) }}>{e.time && <i>{fmtWhen({ time: e.time, end: e.end === 'late' ? 'late' : '' })}</i>}{e.time && ' '}{e.title}</span>; })}
           </button>);
       })}
     </div>

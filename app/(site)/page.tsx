@@ -5,7 +5,7 @@ import { Leaf } from '@/components/logo';
 import { Popup } from '@/components/popup';
 import { getSettings, getSpaces } from '@/lib/content';
 import { PHOTOS, photo } from '@/lib/photos';
-import { azNow } from '@/lib/time';
+import { azNow, rulesOf } from '@/lib/time';
 
 const PLATES = [['fish', 'Guinness-battered fish and chips'], ['pie', "Shepherd's pie under garlic mash and Irish cheddar"], ['burger', 'Black Angus pub burger and fries'], ['mussels', 'Mussels steamed in white wine and garlic'], ['bloody', 'The house Bloody Mary']] as const;
 
@@ -21,7 +21,7 @@ export default async function Home() {
         <Node />
         <h1><span>Your neighborhood</span> <span>Irish pub</span></h1>
         <p className="lede">Located on the corner of Tatum &amp; Dynamite, Shenanigan&apos;s Snug brings the warmth and charm of a traditional Irish pub to your neighborhood. Enjoy homemade breakfast, lunch and dinner, Irish beers on tap, a fine selection of Irish whiskey and a little shenanigans.</p>
-        {s.reservations ? <QuickReserve hours={s.hours} today={today} /> : <Btn href="/contact">Hours and location</Btn>}
+        {s.reservations ? <QuickReserve rules={rulesOf(s)} today={today} /> : <Btn href="/contact">Hours and location</Btn>}
         <Node flip />
       </section>
 
@@ -47,7 +47,7 @@ export default async function Home() {
         <div className="music">
           <div className="music-head" data-rise><Kicker>Must hear</Kicker><h2>Live music at the Snug</h2></div>
           <div className="music-pics" data-rise><img src={photo(PHOTOS.banjo, 900)} alt="A banjo player in a dim pub session" loading="lazy" /><img src={photo(PHOTOS.fiddle, 900)} alt="A fiddler playing in the corner of a pub" loading="lazy" /></div>
-          <div className="music-copy" data-rise><p>Local bands on the Shamrock Stage, trivia midweek, and every big game on the screens.</p><Btn href="/events">See what&apos;s on</Btn></div>
+          <div className="music-copy" data-rise><p>Local bands on the Shamrock Stage, trivia nights, and every big game on the screens.</p><Btn href="/events">See what&apos;s on</Btn></div>
         </div>
       </section>
 

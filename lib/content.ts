@@ -1,6 +1,6 @@
 import 'server-only';
-import { NoDatabase, TEMP_DB, q } from './db';
-import { SEED_FLYERS, SEED_MENU, SEED_SETTINGS, SEED_SPACES, SEED_TYPES, seedEvents } from './seed';
+import { NoDatabase, q } from './db';
+import { SEED_FLYERS, SEED_MENU, SEED_SETTINGS, SEED_SPACES, SEED_TYPES, SEED_EVENTS } from './seed';
 import type { EventType, Flyer, MenuItem, PubEvent, Settings, Space } from './types';
 
 /** Public pages keep working from the built-in menu and calendar if the database is missing or down. */
@@ -17,10 +17,8 @@ export const flyerRow = (r: any): Flyer => ({
 });
 
 export const loadSettings = async (): Promise<Settings> => ({ ...SEED_SETTINGS, ...(await q('select data from settings where id = 1'))[0]?.data });
-/** Real guests can't order before the doors open. Previews can, so staff can try it: nothing there reaches a kitchen. */
-export const canOrder = (s: Settings) => s.ordering && (!s.openingSoon || TEMP_DB);
 export const loadMenu = async () => (await q('select * from menu_items order by sort, id')).map(menuRow);
-export const loadEvents = async () => (await q('select id, date, title, time, kind, note from events order by date, time, id')) as PubEvent[];
+export const loadEvents = async () => (await q('select id, date, title, time, end_time as "end", kind, note, series from events order by date, time, id')) as PubEvent[];
 export const loadTypes = async () => (await q('select id, name, color from event_types order by sort')) as EventType[];
 export const loadFlyers = async () => (await q('select * from flyers order by date, id')).map(flyerRow);
 
@@ -29,6 +27,6 @@ export const loadSpaces = async () => (await q('select id, name, blurb, best, im
 export const getSpaces = () => orSeed(loadSpaces, () => SEED_SPACES);
 export const getSettings = () => orSeed(loadSettings, () => SEED_SETTINGS);
 export const getMenu = () => orSeed(loadMenu, () => SEED_MENU);
-export const getEvents = () => orSeed(loadEvents, seedEvents);
+export const getEvents = () => orSeed(loadEvents, () => SEED_EVENTS);
 export const getTypes = () => orSeed(loadTypes, () => SEED_TYPES);
 export const getFlyers = () => orSeed(loadFlyers, () => SEED_FLYERS);

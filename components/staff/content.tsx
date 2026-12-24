@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { MonthGrid, MonthNav, typeOf, ymOf } from '@/components/calendar';
 import { sections } from '@/components/menu-view';
 import { dollars } from '@/lib/order';
-import { dowOf, fmtDate, fmtTime } from '@/lib/time';
+import { DAYS, REPEAT_MAX, dayBlocked, dowOf, fmtDate, fmtWhen, isDate, nthName, repeatDates, type Every } from '@/lib/time';
 import type { EventType, Flyer, MenuItem, PubEvent } from '@/lib/types';
 import { useStaff } from './app';
+import { DayBookings } from './rules';
 import { toJpeg } from './upload';
 
 export function DeleteBtn({ what, label = 'Delete', onDelete }: { what: string; label?: string; onDelete: () => void }) {
@@ -74,33 +75,64 @@ function ItemForm({ item, menus, cats, tab, close, saved, gone }: { item: MenuIt
 }
 
 /* ---------- Calendar, event types and flyers ---------- */
-/** How many more of a weekly event come after this one. */
-const laterThan = (all: PubEvent[], e: PubEvent) => all.filter(x => x.title === e.title && x.date > e.date && dowOf(x.date) === dowOf(e.date)).length;
+/** How many more of a repeating event come after this one. */
+const laterThan = (all: PubEvent[], e: PubEvent) => (e.series ? all.filter(x => x.series === e.series && x.date > e.date).length : 0);
+const HINT: Record<string, string> = { music: 'Music by The Street Band', sport: 'Cardinals vs. Seahawks', trivia: 'Pub trivia night' };
+
+/** Add, change or copy an event. `from` fills in the form; `edit` is set when saving should change that event. */
+function EventForm({ day, from, edit, done, cancel }: { day: string; from: PubEvent | null; edit: PubEvent | null; done: (r: PubEvent[] | null, date: string) => void; cancel: () => void }) {
+  const { content, act } = useStaff(), c = content!;
+  const [kind, setKind] = useState(from?.kind ?? c.types[0]?.id ?? ''), [date, setDate] = useState(edit?.date ?? day), [time, setTime] = useState(from?.time ?? ''), [late, setLate] = useState(from?.end === 'late');
+  const [every, setEvery] = useState<Every | ''>(''), [days, setDays] = useState<number[]>([]), [until, setUntil] = useState('');
+  const more = edit ? laterThan(c.events, edit) : 0, weekly = every === 'week' || every === '2weeks', on = days.length ? days : date ? [dowOf(date)] : [];
+  const dates = every && isDate(date) && (!until || until >= date) ? repeatDates(date, { every, days: on, until }) : [];
+  return (
+    <form className="sform panelbox" onSubmit={async e => {
+      e.preventDefault();
+      const v = { ...Object.fromEntries(new FormData(e.currentTarget)), kind, every, days: on, until };
+      done(await act(edit ? 'PUT' : 'POST', edit ? `events/${edit.id}` : 'events', v, edit ? 'Event saved' : dates.length > 1 ? `${dates.length} dates added` : 'Event added'), dates[0] ?? date);
+    }}>
+      <h3>{edit ? 'Change this event' : from ? `Add ${from.title} again` : 'Add an event'}</h3>
+      <div className="chips" role="group" aria-label="Kind of event">{c.types.map(t => <button key={t.id} type="button" className="chip" aria-pressed={kind === t.id} onClick={() => setKind(t.id)}><i style={{ background: t.color }} />{t.name}</button>)}</div>
+      <label>Name<input name="title" required maxLength={120} defaultValue={from?.title} placeholder={HINT[kind] ?? 'What is it?'} /></label>
+      <label>{every ? 'First date' : 'Date'}<input name="date" type="date" required value={date} onChange={e => setDate(e.target.value)} /></label>
+      <div className="grid2"><label>Starts<input name="time" type="time" value={time} onChange={e => setTime(e.target.value)} /></label>
+        {time && !late && <label>Ends (optional)<input name="end" type="time" defaultValue={from?.end === 'late' ? '' : from?.end} /></label>}</div>
+      {!time && <p className="hint">Leave the time empty for an all-day event.</p>}
+      {time && <label className="check"><input name="late" type="checkbox" checked={late} onChange={e => setLate(e.target.checked)} />No set end. Shows as &ldquo;{fmtWhen({ time, end: 'late' })}&rdquo;</label>}
+      <label>Details (optional)<input name="note" maxLength={400} defaultValue={from?.note} /></label>
+      {!edit && <label>Repeats<select value={every} onChange={e => setEvery(e.target.value as Every)}><option value="">Just this once</option><option value="day">Every day</option><option value="week">Every week</option><option value="2weeks">Every 2 weeks</option>
+        {isDate(date) && <><option value="month-weekday">Every month, on the {nthName(date)} {DAYS[dowOf(date)]}</option><option value="month-date">Every month, on day {+date.slice(8)}</option></>}</select></label>}
+      {weekly && <div><p className="flabel">On these days</p><div className="chips" role="group" aria-label="On these days">{[1, 2, 3, 4, 5, 6, 0].map(d => <button key={d} type="button" className="chip" aria-pressed={on.includes(d)} aria-label={DAYS[d]} onClick={() => setDays(on.includes(d) ? on.filter(x => x !== d) : [...on, d])}>{DAYS[d].slice(0, 3)}</button>)}</div></div>}
+      {every && <><label>Last date (optional)<input type="date" min={date} value={until} onChange={e => setUntil(e.target.value)} /></label>
+        <p className="hint" role="status">{dates.length > REPEAT_MAX ? 'That is a lot of dates. Choose an earlier last date.' : dates.length ? `Adds ${dates.length} date${dates.length === 1 ? '' : 's'}, from ${fmtDate(dates[0], true)} to ${fmtDate(dates.at(-1)!, true)}${dates.at(-1)!.slice(0, 4) !== dates[0].slice(0, 4) ? `, ${dates.at(-1)!.slice(0, 4)}` : ''}.${until ? '' : ' With no last date, it fills in the next 12 months.'}` : 'No dates fit. Check the first and last date.'}</p></>}
+      {more > 0 && <label className="check"><input name="later" type="checkbox" />Change the {more} later one{more === 1 ? '' : 's'} too</label>}
+      <div className="tools"><button className="sbtn main">{edit ? 'Save event' : dates.length > 1 ? `Add ${dates.length} dates` : 'Add to calendar'}</button>{(edit || from) && <button type="button" className="sbtn" onClick={cancel}>Go back without saving</button>}</div>
+      {edit && more > 0 && <DeleteBtn label={`Delete this and the ${more} later one${more === 1 ? '' : 's'}`} what="them all" onDelete={async () => done(await act('DELETE', `series/${edit.id}`, undefined, `${edit.title} is off the calendar`), edit.date)} />}
+    </form>
+  );
+}
 export function CalendarPanel() {
   const { feed, content, setContent, act } = useStaff(), c = content!;
-  const [view, setView] = useState(ymOf(feed.today)), [day, setDay] = useState(feed.today), [edit, setEdit] = useState<PubEvent | null>(null), [n, setN] = useState(0);
-  const events = (r: PubEvent[] | null) => { if (r) { setContent({ ...c, events: r }); setEdit(null); setN(n + 1); } };
-  const on = c.events.filter(e => e.date === day);
+  const [view, setView] = useState(ymOf(feed.today)), [day, setDay] = useState(feed.today), [form, setForm] = useState<{ from: PubEvent; edit: boolean } | null>(null), [n, setN] = useState(0);
+  const events = (r: PubEvent[] | null) => { if (r) { setContent({ ...c, events: r }); setForm(null); setN(n + 1); } };
+  const show = (d: string, f: typeof form = null) => { setDay(d); setView(ymOf(d)); setForm(f); setN(n + 1); };
+  const on = c.events.filter(e => e.date === day), next = c.events.filter(e => e.date >= feed.today).slice(0, 12);
+  const start = (e: PubEvent, edit: boolean) => { show(e.date, { from: e, edit }); setTimeout(() => document.querySelector('.calside form')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 50); };
   return (
     <>
       <div className="calwork">
-        <div><MonthNav view={view} set={setView} /><MonthGrid view={view} events={c.events} types={c.types} today={feed.today} picked={day} onPick={d => { setDay(d); setEdit(null); }} /></div>
+        <div><MonthNav view={view} set={setView} /><MonthGrid view={view} events={c.events} types={c.types} today={feed.today} picked={day} onPick={d => show(d)} off={d => d >= feed.today && !!dayBlocked(feed.settings, d, 'tables')} />
+          <p className="hint calkey"><i />No online table bookings that day</p></div>
         <div className="calside">
           <h2>{fmtDate(day, true)}</h2>
-          {on.length ? <ul className="rows">{on.map(e => <li key={e.id} className="row"><i className="dot" style={{ background: typeOf(c.types, e.kind).color }} /><div className="who"><strong>{e.title}</strong><span>{fmtTime(e.time)}</span></div><button type="button" className="slink" onClick={() => setEdit(e)}>Edit</button><DeleteBtn what="it" onDelete={async () => events(await act('DELETE', `events/${e.id}`, undefined, `${e.title} is deleted`))} /></li>)}</ul> : <p>Nothing on this day.</p>}
-          <form key={`${edit?.id ?? 'new'}-${day}-${n}`} className="sform panelbox" onSubmit={async e => { e.preventDefault(); events(await act(edit ? 'PUT' : 'POST', edit ? `events/${edit.id}` : 'events', Object.fromEntries(new FormData(e.currentTarget)), edit ? 'Event saved' : 'Event added')); }}>
-            <h3>{edit ? 'Edit event' : 'Add an event'}</h3>
-            <label>Name<input name="title" required maxLength={120} defaultValue={edit?.title} /></label>
-            <div className="grid2"><label>Date<input name="date" type="date" required defaultValue={edit?.date ?? day} /></label><label>Time (empty for all day)<input name="time" type="time" defaultValue={edit?.time} /></label></div>
-            <label>Type<select name="kind" defaultValue={edit?.kind ?? c.types[0]?.id}>{c.types.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
-            <label>Details (optional)<input name="note" maxLength={400} defaultValue={edit?.note} /></label>
-            {edit && laterThan(c.events, edit) > 0 && <label className="check"><input name="later" type="checkbox" />Change the {laterThan(c.events, edit)} later ones too</label>}
-            {!edit && <label>Repeat every week for<select name="weeks" defaultValue="1"><option value="1">Just this once</option><option value="4">4 weeks</option><option value="8">8 weeks</option><option value="12">12 weeks</option><option value="26">26 weeks</option></select></label>}
-            <div className="tools"><button className="sbtn main">{edit ? 'Save event' : 'Add to calendar'}</button>{edit && <button type="button" className="sbtn" onClick={() => setEdit(null)}>Go back without saving</button>}</div>
-            {edit && laterThan(c.events, edit) > 0 && <DeleteBtn label={`Delete this and the ${laterThan(c.events, edit)} later ones`} what="them all" onDelete={async () => events(await act('DELETE', `series/${edit.id}`, undefined, `${edit.title} is off the calendar`))} />}
-          </form>
+          {on.length ? <ul className="rows">{on.map(e => <li key={e.id} className="row"><i className="dot" style={{ background: typeOf(c.types, e.kind).color }} /><div className="who"><strong>{e.title}</strong><span>{fmtWhen(e)}{laterThan(c.events, e) > 0 && ', repeats'}</span></div><div className="acts"><button type="button" className="slink" onClick={() => start(e, true)}>Edit</button><button type="button" className="slink" onClick={() => start(e, false)}>Copy</button><DeleteBtn what="it" onDelete={async () => events(await act('DELETE', `events/${e.id}`, undefined, `${e.title} is deleted`))} /></div></li>)}</ul> : <p>Nothing on this day.</p>}
+          <DayBookings day={day} />
+          <EventForm key={`${form?.from.id ?? 'new'}-${form?.edit}-${day}-${n}`} day={day} from={form?.from ?? null} edit={form?.edit ? form.from : null} cancel={() => show(day)} done={(r, d) => { events(r); if (r && d) { setDay(d); setView(ymOf(d)); } }} />
         </div>
       </div>
+      <section className="sec"><header><h2>Coming up</h2></header>
+        {next.length ? <ul className="rows">{next.map(e => <li key={e.id} className="row"><i className="dot" style={{ background: typeOf(c.types, e.kind).color }} /><div className="who"><strong>{e.title}</strong><span>{fmtDate(e.date, true)}, {fmtWhen(e)}</span></div><button type="button" className="sbtn" onClick={() => start(e, true)}>Edit</button></li>)}</ul> : <p>Nothing on the calendar yet. Pick a day and add the first event.</p>}</section>
       <Flyers /><Types />
     </>
   );

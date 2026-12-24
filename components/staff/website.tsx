@@ -54,7 +54,7 @@ export function WebsitePanel() {
   const { feed, act } = useStaff(), s = feed.settings;
   return (
     <>
-      <div className="switches"><label className="switch"><input type="checkbox" role="switch" checked={s.openingSoon} onChange={e => act('PATCH', 'settings', { openingSoon: e.target.checked }, e.target.checked ? 'The site says opening soon' : 'The site shows you as open')} /><span><strong>Opening soon</strong>{s.openingSoon ? 'On: switch this off the day you open' : 'Off: the site shows you as open'}</span></label></div>
+      <div className="switches"><label className="switch"><input type="checkbox" role="switch" checked={s.openingSoon} onChange={e => act('PATCH', 'settings', { openingSoon: e.target.checked }, e.target.checked ? 'The site says opening soon' : 'The site shows you as open')} /><span><strong>Opening soon</strong>{s.openingSoon ? 'On: switch this off the day you open. Ordering has its own switch in Orders.' : 'Off: the site shows you as open'}</span></label></div>
       <PopupEditor />
       <Spaces />
       <section className="sec"><header><h2>Announcement bar</h2></header>

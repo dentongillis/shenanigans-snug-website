@@ -1,6 +1,6 @@
 import 'server-only';
 import { Pool } from 'pg';
-import { SEED_FLYERS, SEED_MENU, OLD_POPUP, SEED_SETTINGS, SEED_SPACES, SEED_TYPES, seedEvents } from './seed';
+import { SEED_EVENTS, SEED_FLYERS, SEED_MENU, OLD_POPUP, SEED_SETTINGS, SEED_SPACES, SEED_TYPES } from './seed';
 
 type Row = Record<string, any>;
 type Client = { query: (sql: string, params?: unknown[]) => Promise<{ rows: Row[] }> };
@@ -63,6 +63,9 @@ alter table inquiries add column if not exists topic text not null default '';
 create table if not exists spaces (
   id serial primary key, name text not null, blurb text not null default '', best text not null default '', img text not null default '', sort serial);
 alter table spaces add column if not exists bookable boolean not null default true;
+alter table events add column if not exists end_time text not null default '';
+alter table events add column if not exists series text not null default '';
+create table if not exists site_updates (name text primary key, done_at timestamptz not null default now());
 create table if not exists airtable_queue (
   kind text not null, ref_id int not null, rev int not null default 1, tries int not null default 0, error text not null default '',
   hold_until timestamptz not null default now(), data jsonb, primary key (kind, ref_id));
@@ -91,16 +94,32 @@ async function seedSpaces(c: Client) {
   for (const s of SEED_SPACES) await c.query('insert into spaces (name, blurb, best, img, bookable) values ($1,$2,$3,$4,$5)', [s.name, s.blurb, s.best, s.img, s.bookable]);
 }
 
+const seedEvents = (c: Client) => c.query(`insert into events (date, title, time, end_time, kind, note)
+  select date, title, time, "end", kind, note from jsonb_to_recordset($1::jsonb) as r(date text, title text, time text, "end" text, kind text, note text)`, [JSON.stringify(SEED_EVENTS)]);
+
+const OPENING = '2026-12-24 opening calendar';
+/** Runs once. Takes the example line-up off the calendar (kept in events_removed), puts up opening day, and sets when bookings start.
+ *  Online ordering used to wait for "Opening soon" to be switched off. Its own switch now decides, so it starts switched off. */
+async function openingCalendar(c: Client) {
+  if (!(await c.query('insert into site_updates (name) values ($1) on conflict do nothing returning name', [OPENING])).rows.length) return;
+  await c.query('create table if not exists events_removed as select *, now() as removed_at from events');
+  await c.query('delete from events');
+  await seedEvents(c);
+  await c.query(`update settings set data = data || $1::jsonb || case when (data->>'openingSoon')::boolean then '{"ordering":false}'::jsonb else '{}'::jsonb end where id = 1`,
+    [JSON.stringify({ opensOn: SEED_SETTINGS.opensOn, opensAt: SEED_SETTINGS.opensAt })]);
+}
+
 async function prepare(db: Db, exec: (sql: string) => Promise<unknown>) {
   if (url) {
     const { rows } = await db.query(`select to_regclass('public.settings') is not null as ok`);
     if (rows[0].ok && (await db.query('select 1 from settings where id = 1')).rows.length) {
-      const has = async (c: Client) => (await c.query(`select to_regclass('public.airtable_queue') is not null as ok`)).rows[0].ok;
+      const has = async (c: Client) => (await c.query(`select to_regclass('public.site_updates') is not null as ok`)).rows[0].ok && (await c.query('select 1 from site_updates where name = $1', [OPENING])).rows.length > 0;
       if (!(await has(db))) await db.tx(async c => {
         await c.query('select pg_advisory_xact_lock(727274)');
         if (await has(c)) return;
         await c.query(ADDED);
         await seedSpaces(c);
+        await openingCalendar(c);
       });
       await db.query(`update settings set data = jsonb_set(data, '{popup}', $1::jsonb) where id = 1 and data->'popup'->>'title' = $2 and data->'popup'->>'message' = $3`,
         [JSON.stringify(SEED_SETTINGS.popup), OLD_POPUP.title, OLD_POPUP.message]);
@@ -117,9 +136,8 @@ async function prepare(db: Db, exec: (sql: string) => Promise<unknown>) {
       jsonb_to_record(v) as r(menu text, cat text, note text, name text, "desc" text, addons text, opts jsonb, img text, online boolean)
       order by ord`, [JSON.stringify(SEED_MENU)]);
     for (const t of SEED_TYPES) await c.query('insert into event_types (id, name, color) values ($1, $2, $3)', [t.id, t.name, t.color]);
-    await c.query(`insert into events (date, title, time, kind, note)
-      select date, title, time, kind, note from jsonb_to_recordset($1::jsonb) as r(date text, title text, time text, kind text, note text)`,
-      [JSON.stringify(seedEvents())]);
+    await seedEvents(c);
+    await c.query('insert into site_updates (name) values ($1) on conflict do nothing', [OPENING]);
     for (const f of SEED_FLYERS)
       await c.query('insert into flyers (img, title, date, time, end_date, end_time, note) values ($1,$2,$3,$4,$5,$6,$7)',
         [f.img, f.title, f.date, f.time, f.end, f.endTime, f.note]);

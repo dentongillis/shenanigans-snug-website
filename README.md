@@ -6,6 +6,8 @@ The public website and staff area for Shenanigan's Snug Irish Pub & Grill in Cav
 - **Staff area** at `/staff`:
   - **iPad view:** an always-on screen for the kitchen and bar, at `/staff?view=ipad`. Orders move from New to Being made to Ready with one tap, next to today's tables, events and sold out dishes. Set-up steps are in Settings.
   - **Today** and **Orders:** what needs doing now. Online ordering and table booking switch on and off here.
+  - **Bookings, Days and rules:** the first day guests can book, days with no table bookings (or closed altogether), and weekdays that are walk-in only.
+  - **Calendar:** bands, games, trivia and parties. Events can repeat daily, weekly, every two weeks or monthly, up to a last date or for the next 12 months. Tap a day to add an event or stop table bookings that day.
   - **Bookings:** table requests and private event inquiries.
   - **Contacts:** the newsletter list (copy, download, remove), messages and job applications.
   - **Calendar:** events, event types and flyers.
@@ -23,7 +25,7 @@ Do these before merging to `main`. Every push to `main` updates the live site.
 4. **Merge to `main`.**
 5. **Become the owner.** Open `/staff`, sign in, and enter the setup code. It works once. Everyone else joins with an invite code you create in Settings.
 6. **Fill in the real details** in Settings: street address, phone, email and hours. Check the calendar too, since most months hold example events.
-7. **On opening day**, open Website and switch off "Opening soon". That also starts online ordering. Then change or switch off the pop-up.
+7. **On opening day**, open Website and switch off "Opening soon". Online ordering has its own switch in Orders. Then change or switch off the pop-up.
 
 Without a database, the live site still shows every page, but orders, reservations and messages are refused with a clear message, so nothing is lost silently.
 
@@ -33,7 +35,7 @@ Without a database, the live site still shows every page, but orders, reservatio
 
 ## Good to know
 
-- Online ordering stays closed on the live site while "Opening soon" is on. Previews take practice orders.
+- Online ordering has one switch, in Orders and on Today. Pickup and table times never start before the opening day set in Bookings, under Days and rules.
 - Guests pay at pickup. No card details are collected.
 - Guests see confirmations on a private page that updates by itself. No emails or texts are sent automatically; staff can text a guest with one tap.
 - Staff sign-in uses the pub's Clerk project in its development mode. Move Clerk to production mode and set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` to the `pk_live_` key when you are ready.

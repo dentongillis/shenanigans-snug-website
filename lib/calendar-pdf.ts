@@ -1,4 +1,4 @@
-import { DAYS, MONTHS, fmtTime } from './time';
+import { DAYS, MONTHS, fmtWhen } from './time';
 import type { EventType, PubEvent } from './types';
 
 export function loadScript(src: string) {
@@ -36,7 +36,7 @@ export async function downloadCalendar({ y, m }: { y: number; m: number }, event
     let yy = y0 + 17;
     const TW = cw - 14, room = y0 + ch - 2 - yy;
     const blocks = events.filter(e => +e.date.slice(8) === d).map(e => {
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); const tl: string[] = doc.splitTextToSize(`${fmtTime(e.time)}  ${e.title}`, TW);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); const tl: string[] = doc.splitTextToSize(`${fmtWhen(e)}  ${e.title}`, TW);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(6.5); const nl: string[] = e.note ? doc.splitTextToSize(e.note, TW) : [];
       return { c: types.find(t => t.id === e.kind)?.color ?? '#cfd6cf', tl, nl };
     });
