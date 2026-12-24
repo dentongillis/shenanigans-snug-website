@@ -8,7 +8,8 @@ export type PubEvent = { id: number; date: string; title: string; time: string; 
 export type Flyer = { id: number; img: string; title: string; date: string; time: string; end: string; endTime: string; note: string };
 export type DayHours = { open: string; close: string } | null;
 /** The message that opens over the landing page. `until` is the last day it shows; empty means no end. */
-export type Popup = { on: boolean; title: string; message: string; img: string; button: string; link: string; signup: boolean; until: string };
+/** With a `date`, the pop-up becomes an announcement: the title sits small above the date in big letters. */
+export type Popup = { on: boolean; title: string; date?: string; message: string; img: string; button: string; link: string; signup: boolean; until: string };
 export type Space = { id: number; name: string; blurb: string; best: string; img: string; /** False for walk-up spots: no booking button, and not offered for private events. */ bookable: boolean };
 export type Subscriber = { id: number; email: string; name: string; source: string; createdAt: string };
 export type Settings = {

@@ -10,11 +10,13 @@ export const MENU_TABS = [
 ] as const;
 
 const wk = { open: '11:00', close: '22:00' }, we = { open: '08:00', close: '22:00' };
+/** The first pop-up, from before there was a date. lib/db.ts swaps it for the one below, unless staff have changed it. */
+export const OLD_POPUP = { title: 'Opening soon', message: "Shenanigan's Snug is getting ready to pour. Leave your email and you'll be the first to know when the doors open." };
 export const SEED_SETTINGS: Settings = {
   announcement: '', ordering: true, reservations: true, prepMinutes: 25, openingSoon: true,
   popup: {
-    on: true, title: 'Opening soon', img: '', button: '', link: '', signup: true, until: '',
-    message: "Shenanigan's Snug is getting ready to pour. Leave your email and you'll be the first to know when the doors open.",
+    on: true, title: 'Opening', date: '2027-01-07', img: '', button: '', link: '', signup: true, until: '2027-01-07',
+    message: "The doors open and the first pints are poured. Leave your email and we'll keep you posted until then.",
   },
   address: 'Corner of Tatum & Dynamite', phone: '', email: '', facebook: '', instagram: '', hours: [we, wk, wk, wk, wk, wk, we],
 };

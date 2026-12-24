@@ -7,7 +7,7 @@ import { DeleteBtn, Picture } from './content';
 
 function PopupEditor() {
   const { feed, act } = useStaff(), [p, setP] = useState<Popup>(feed.settings.popup), over = !!p.until && p.until < feed.today;
-  const on = (k: 'title' | 'message' | 'button' | 'link' | 'until') => ({ value: p[k], onChange: (e: { target: { value: string } }) => setP({ ...p, [k]: e.target.value }) });
+  const on = (k: 'title' | 'date' | 'message' | 'button' | 'link' | 'until') => ({ value: p[k] ?? '', onChange: (e: { target: { value: string } }) => setP({ ...p, [k]: e.target.value }) });
   const save = (next: Popup, done: string) => act('PATCH', 'settings', { popup: next }, done);
   return (
     <section className="sec"><header><h2>Pop-up on the home page</h2></header>
@@ -16,6 +16,7 @@ function PopupEditor() {
         <form className="sform panelbox" onSubmit={e => { e.preventDefault(); save(p, p.on ? 'Pop-up updated' : 'Pop-up saved, but it is switched off'); }}>
           <label className="switch"><input type="checkbox" role="switch" checked={p.on} onChange={async e => { const next = { ...p, on: e.target.checked }; if (await save(next, next.on ? 'The pop-up is showing' : 'The pop-up is off')) setP(next); }} /><span><strong>Show the pop-up</strong>{!p.on ? 'Off' : over ? 'Finished: the last day has passed' : 'On'}</span></label>
           <label>Title<input maxLength={80} required={p.on} {...on('title')} /></label>
+          <label>Big date (optional)<input type="date" {...on('date')} /></label>
           <label>Message<textarea rows={4} maxLength={600} {...on('message')} /></label>
           <label className="check"><input type="checkbox" checked={p.signup} onChange={e => setP({ ...p, signup: e.target.checked })} />Ask for their email (goes to your newsletter list)</label>
           <div className="grid2"><label>Button words (optional)<input maxLength={40} placeholder="See the calendar" {...on('button')} /></label><label>Button goes to<input maxLength={300} placeholder="/events" list="pages" {...on('link')} /></label></div>

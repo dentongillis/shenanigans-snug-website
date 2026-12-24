@@ -50,11 +50,12 @@ const content = async () => ({ spaces: await loadSpaces(), menu: await loadMenu(
 const okImage = (v: unknown) => { const s = str(v, 200); return (/^\/(img\/[\w./-]+|api\/images\/[\w-]+)$/.test(s) && !s.includes('..')) || /^https:\/\/images\.unsplash\.com\/photo-[\w-]+(\?[\w=&]*)?$/.test(s) ? s : ''; };
 const site = (v: unknown, what: string) => { const s = str(v, 200); if (s && !/^https:\/\/[^\s"'<>]+$/.test(s)) throw new HttpError(422, `Paste the full ${what} address, starting with https://`); return s; };
 function popupFields(v: unknown): Popup {
-  const p = (v ?? {}) as Record<string, unknown>, link = str(p.link, 300), until = str(p.until, 10), button = str(p.button, 40), on = p.on === true;
+  const p = (v ?? {}) as Record<string, unknown>, link = str(p.link, 300), until = str(p.until, 10), date = str(p.date, 10), button = str(p.button, 40), on = p.on === true;
   if (link && !/^(\/(?!\/)|https:\/\/)[^\s"'<>]*$/.test(link)) throw new HttpError(422, 'The button link must start with / for a page on this site, or https:// for another one.');
   if (!!button !== !!link) throw new HttpError(422, 'A button needs both words and a link. Fill in both, or leave both empty.');
   if (until && !isDate(until)) throw new HttpError(422, 'Check the last day.');
-  return { on, title: on ? need(p.title, 80, 'Enter a title for the pop-up.') : str(p.title, 80), message: str(p.message, 600), img: okImage(p.img), button, link, signup: p.signup === true, until };
+  if (date && !isDate(date)) throw new HttpError(422, 'Check the big date.');
+  return { on, title: on ? need(p.title, 80, 'Enter a title for the pop-up.') : str(p.title, 80), date, message: str(p.message, 600), img: okImage(p.img), button, link, signup: p.signup === true, until };
 }
 async function spaceFields(req: Request) {
   const b = await body(req), img = okImage(b.img);

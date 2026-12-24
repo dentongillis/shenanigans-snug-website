@@ -1,6 +1,6 @@
 import 'server-only';
 import { Pool } from 'pg';
-import { SEED_FLYERS, SEED_MENU, SEED_SETTINGS, SEED_SPACES, SEED_TYPES, seedEvents } from './seed';
+import { SEED_FLYERS, SEED_MENU, OLD_POPUP, SEED_SETTINGS, SEED_SPACES, SEED_TYPES, seedEvents } from './seed';
 
 type Row = Record<string, any>;
 type Client = { query: (sql: string, params?: unknown[]) => Promise<{ rows: Row[] }> };
@@ -102,6 +102,8 @@ async function prepare(db: Db, exec: (sql: string) => Promise<unknown>) {
         await c.query(ADDED);
         await seedSpaces(c);
       });
+      await db.query(`update settings set data = jsonb_set(data, '{popup}', $1::jsonb) where id = 1 and data->'popup'->>'title' = $2 and data->'popup'->>'message' = $3`,
+        [JSON.stringify(SEED_SETTINGS.popup), OLD_POPUP.title, OLD_POPUP.message]);
       return;
     }
   }

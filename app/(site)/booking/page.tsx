@@ -9,7 +9,7 @@ export default async function Booking({ searchParams }: { searchParams: Promise<
   const [s, spaces, start] = await Promise.all([getSettings(), getSpaces(), searchParams]), today = azNow().date;
   return (
     <>
-      <PageHead title={<>Book<br />a table</>} lede={s.openingSoon ? "We're opening soon. Send your request now and we'll confirm it as soon as our dates are set. For nine or more, or a private event, use the inquiry form further down."
+      <PageHead title={<>Book<br />a table</>} lede={s.openingSoon ? "We're opening soon. Send your request now and we'll get back to you to confirm it. For nine or more, or a private event, use the inquiry form further down."
         : "Walk-ins are always welcome, but live music nights fill up early, so it's worth booking ahead. For nine or more, or a private event, use the inquiry form further down."} />
       <section className="dark booking">
         <div className="narrow" id="table">
