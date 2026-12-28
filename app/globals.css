@@ -51,6 +51,8 @@ a{color:inherit} button,input,select,textarea{font:inherit;color:inherit} button
 @keyframes fade{from{opacity:0}}
 @media(max-width:1240px){.top{grid-template-columns:48px minmax(0,1fr) 48px;gap:0;padding:18px 16px}.top nav{display:none}.burger{display:block;grid-column:3}.logo{grid-column:2;justify-self:center}.logo-mark svg{height:72px}.menu-open{position:fixed!important}}
 .top.menu-open{z-index:32}
+/* The right side is the longer one. It tightens on laptops so the logo stays in the middle. */
+@media(min-width:1241px) and (max-width:1680px){.top{gap:clamp(14px,1.8vw,30px)} .top nav{gap:clamp(13px,1.45vw,24px)} .top nav a{font-size:clamp(.72rem,.93vw,.82rem);letter-spacing:clamp(.03em,.55vw - 6px,.1em)} .top nav .pill{padding-inline:clamp(13px,1.2vw,20px)}}
 
 /* landing: hero */
 .hero{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;padding:172px 20px 40px;display:grid;justify-items:center;align-content:start;text-align:center;gap:30px}

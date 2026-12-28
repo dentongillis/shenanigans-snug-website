@@ -4,8 +4,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Logo } from './logo';
 
-const LEFT = [['/our-story', 'Our story'], ['/our-spaces', 'Our spaces'], ['/menu', 'Menu'], ['/events#calendar', 'Live music']];
-const RIGHT = [['/events', 'Events'], ['/contact', 'Contact']];
+const LEFT = [['/our-story', 'Our story'], ['/our-spaces', 'Our spaces'], ['/menu', 'Menu']];
+const RIGHT = [['/events', 'Live music/Events'], ['/contact', 'Contact'], ['/jobs', 'Jobs']];
 
 export function Header({ announcement }: { announcement: string }) {
   const path = usePathname(), [open, setOpen] = useState(false), [state, setState] = useState<'top' | 'away' | 'back'>('top');
