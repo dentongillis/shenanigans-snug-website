@@ -11,7 +11,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const ld = {
     '@context': 'https://schema.org', '@type': 'Restaurant', name: "Shenanigan's Snug Irish Pub & Grill", url: base,
     image: `${base}/img/og.jpg`, logo: `${base}/img/badge.webp`, servesCuisine: ['Irish', 'American'], menu: `${base}/menu`, acceptsReservations: true,
-    address: { '@type': 'PostalAddress', ...(s.address && { streetAddress: s.address }), addressLocality: 'Cave Creek', addressRegion: 'AZ', addressCountry: 'US' },
+    address: { '@type': 'PostalAddress', ...((s.street || s.address) && { streetAddress: s.street || s.address }), addressLocality: 'Cave Creek', addressRegion: 'AZ', ...(s.zip && { postalCode: s.zip }), addressCountry: 'US' },
     ...(s.phone && { telephone: s.phone }), ...(s.email && { email: s.email }),
     ...(!s.openingSoon && { openingHoursSpecification: s.hours.flatMap((h, i) => h ? [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][i], opens: h.open, closes: h.close }] : []) }),
   };
@@ -24,7 +24,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <div className="foot-in">
           <img className="foot-badge" src="/img/badge.webp" alt="Shenanigan's Snug" width={190} height={194} loading="lazy" />
           <nav className="foot-big" aria-label="Footer"><Link href="/booking">Make a booking</Link><Link href="/menu">Menu</Link><Link href="/our-story">Our story</Link><Link href="/order">Order online</Link><Link href="/jobs">Jobs</Link></nav>
-          <div><h2>Find us</h2><p>{s.address || 'Street address coming soon'}<br />Cave Creek, Arizona</p>
+          <div><h2>Find us</h2>{s.address && <p>{s.address}<br />Cave Creek, Arizona</p>}{s.street && <p>{s.street}<br />Cave Creek, AZ {s.zip}</p>}
             {s.phone && <p><a href={`tel:${s.phone.replace(/[^\d+]/g, '')}`}>{s.phone}</a></p>}{s.email && <p><a href={`mailto:${s.email}`}>{s.email}</a></p>}
             {(s.facebook || s.instagram) && <p className="social">{s.facebook && <a href={s.facebook} target="_blank" rel="noopener">Facebook</a>}{s.instagram && <a href={s.instagram} target="_blank" rel="noopener">Instagram</a>}</p>}</div>
           <div><h2>{s.openingSoon ? 'Opening hours, from day one' : 'Opening hours'}</h2>{hoursTable(s.hours).map(r => <p key={r.days}>{r.days}<br />{r.text}</p>)}</div>

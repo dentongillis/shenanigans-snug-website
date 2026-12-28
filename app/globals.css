@@ -177,3 +177,4 @@ a{color:inherit} button,input,select,textarea{font:inherit;color:inherit} button
 }
 @media(max-width:460px){.cta .btn{width:100%} .foot-in{gap:34px 20px} .events-bar .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+.reach dd+dd.sm:has(br){margin-top:14px}

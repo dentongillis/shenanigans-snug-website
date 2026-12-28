@@ -152,6 +152,8 @@ const H: Record<string, Handler> = {
     if ('instagram' in b) next.instagram = site(b.instagram, 'Instagram');
     if ('announcement' in b) next.announcement = str(b.announcement, 160);
     if ('address' in b) next.address = str(b.address, 200);
+    if ('street' in b) next.street = str(b.street, 200);
+    if ('zip' in b) next.zip = str(b.zip, 10);
     if ('phone' in b) next.phone = str(b.phone, 30);
     if ('email' in b) next.email = str(b.email, 200);
     if ('prepMinutes' in b) {

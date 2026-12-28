@@ -11,5 +11,5 @@ export default async function Confirmation({ params }: { params: Promise<{ token
   const t = await track(token).catch(e => { if (e instanceof NoDatabase) return null; throw e; });
   if (!t) notFound();
   const s = await getSettings();
-  return <Tracker token={token} start={t} where={s.address ? `${s.address}, Cave Creek` : ''} phone={s.phone} />;
+  return <Tracker token={token} start={t} where={s.street || s.address ? `${s.street || s.address}, Cave Creek` : ''} phone={s.phone} />;
 }

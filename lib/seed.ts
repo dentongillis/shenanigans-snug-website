@@ -16,7 +16,7 @@ export const SEED_SETTINGS: Settings = {
     on: true, title: 'Opening', date: '2027-01-07', img: '', button: '', link: '', signup: true, until: '2027-01-07',
     message: "The doors open and the first pints are poured. Leave your email and we'll keep you posted until then.",
   },
-  address: 'Corner of Tatum & Dynamite', phone: '', email: '', facebook: '', instagram: '', hours: [we, wk, wk, wk, wk, wk, we],
+  address: 'Corner of Tatum & Dynamite', street: '28260 N Tatum Blvd', zip: '85331', phone: '', email: '', facebook: '', instagram: '', hours: [we, wk, wk, wk, wk, wk, we],
   opensOn: '2027-01-07', opensAt: '12:00', daysOff: [], noTables: [],
 };
 export const SEED_MENU: MenuItem[] = (menu as Omit<MenuItem, 'id' | 'out'>[]).map((m, i) => ({ ...m, id: i + 1, out: false }));

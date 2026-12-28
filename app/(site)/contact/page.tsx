@@ -7,14 +7,14 @@ import { hoursTable } from '@/lib/time';
 export const metadata: Metadata = { title: 'Contact', description: "Hours, location, newsletter and contact details for Shenanigan's Snug in Cave Creek, Arizona." };
 export default async function Contact({ searchParams }: { searchParams: Promise<{ topic?: string }> }) {
   const s = await getSettings(), { topic } = await searchParams;
-  // Maps finds the crossing by its full street names; once staff enter a street address, that is used as it is.
-  const place = encodeURIComponent(!s.address || /tatum & dynamite/i.test(s.address) ? 'N Tatum Blvd & E Dynamite Blvd, Cave Creek, AZ' : `${s.address}, Cave Creek, AZ`);
+  // Maps gets the street address, or the crossing by its full street names when there is none.
+  const place = encodeURIComponent(s.street ? `${s.street}, Cave Creek, AZ ${s.zip}`.trim() : 'N Tatum Blvd & E Dynamite Blvd, Cave Creek, AZ');
   return (
     <>
       <PageHead title={<>Have a<br />question?</>} />
       <section className="dark reach">
         <dl>
-          <div><dt>Address</dt><dd>{s.address || 'Street address coming soon'},<br />Cave Creek, Arizona</dd></div>
+          <div><dt>Address</dt>{s.address && <dd>{s.address}<br />Cave Creek, Arizona</dd>}{s.street && <dd className="sm">{s.street}<br />Cave Creek, AZ {s.zip}</dd>}</div>
           {s.phone && <div><dt>Phone</dt><dd><a href={`tel:${s.phone.replace(/[^\d+]/g, '')}`}>{s.phone}</a></dd></div>}
           {s.email && <div><dt>Email</dt><dd><a href={`mailto:${s.email}`}>{s.email}</a></dd></div>}
           <div><dt>{s.openingSoon ? 'Opening hours, from day one' : 'Opening hours'}</dt>{hoursTable(s.hours).map(r => <dd key={r.days} className="sm">{r.days}, {r.text}</dd>)}</div>

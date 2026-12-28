@@ -18,7 +18,8 @@ export type Subscriber = { id: number; email: string; name: string; source: stri
 export type Settings = {
   announcement: string; ordering: boolean; reservations: boolean; prepMinutes: number;
   openingSoon: boolean; popup: Popup;
-  address: string; phone: string; email: string; facebook: string; instagram: string;
+  /** `address` is the corner people know it by; `street` and `zip` are the postal address, used for maps too. */
+  address: string; street: string; zip: string; phone: string; email: string; facebook: string; instagram: string;
   hours: DayHours[]; // index 0 = Sunday
   /** Nothing can be booked or picked up before this day and time. Empty means no limit. */
   opensOn: string; opensAt: string;
