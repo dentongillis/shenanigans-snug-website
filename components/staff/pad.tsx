@@ -86,7 +86,7 @@ export function PadView({ close }: { close: (t?: Tab) => void }) {
       <aside className="pad-side" aria-label="The rest of today">
         {tally.size > 0 && <section><h2>To make</h2><ul className="pad-tally">{[...tally].sort((a, b) => b[1] - a[1]).map(([k, n]) => <li key={k}><b>{n}</b>{k}</li>)}</ul></section>}
         <section><h2>Tables today <span>{tables.length + seated.length ? `${[...tables, ...seated].reduce((n, r) => n + r.guests, 0)} guests` : ''}</span></h2>
-          {tables.length ? <ul>{tables.map(r => <li key={r.id} className={`pad-table${r.status === 'requested' ? ' ask' : ''}`}><p><b>{fmtTime(r.time)}</b> {r.name}, {r.guests}{r.note && <small>{r.note}</small>}</p>
+          {tables.length ? <ul>{tables.map(r => <li key={r.id} className={`pad-table${r.status === 'requested' ? ' ask' : ''}`}><p><b>{fmtTime(r.time)}</b> {r.name}, {r.guests}{r.seat && <i className="seat">{r.seat}</i>}{r.note && <small>{r.note}</small>}</p>
             {r.status === 'requested' ? <button type="button" onClick={() => table(r, 'confirmed', 'confirmed')}>Confirm</button> : <button type="button" onClick={() => table(r, 'seated', 'seated')}>Seat</button>}</li>)}</ul> : <p className="pad-none">{seated.length ? 'Everyone is seated.' : 'No tables booked.'}</p>}
           {seated.length > 0 && <p className="pad-none">Seated: {seated.map(r => `${r.name}, ${r.guests}`).join('; ')}</p>}</section>
         <section><h2>Sold out</h2>{feed.out.length > 0 && <ul className="pad-out">{feed.out.map(i => <li key={i.id}>{i.name}</li>)}</ul>}<button type="button" className="pad-wide" onClick={() => setOut(true)}>{feed.out.length ? 'Change sold out dishes' : 'Mark a dish sold out'}</button></section>

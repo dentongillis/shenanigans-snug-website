@@ -36,6 +36,7 @@ Without a database, the live site still shows every page, but orders, reservatio
 ## Good to know
 
 - Online ordering has one switch, in Orders and on Today. Pickup and table times never start before the opening day set in Bookings, under Days and rules.
+- "Where would you like to sit?" on table bookings comes from the spaces: each bookable space has a seating name (By Bar, By Stage, Outside), edited in Website. The choice shows in Bookings, Today, the iPad view, notifications and Airtable ("Seating").
 - Guests pay at pickup. No card details are collected.
 - Guests see confirmations on a private page that updates by itself. No emails or texts are sent automatically; staff can text a guest with one tap.
 - Staff sign-in uses the pub's Clerk project in its development mode. Move Clerk to production mode and set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` to the `pk_live_` key when you are ready.

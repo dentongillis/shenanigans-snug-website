@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Btn, PageHead, Rule } from '@/components/bits';
 import { PartyForm, ReserveForm } from '@/components/forms';
-import { getSettings, getSpaces } from '@/lib/content';
+import { getSettings, getSpaces, seatsOf } from '@/lib/content';
 import { azNow, firstOpen, fmtDate, rulesOf } from '@/lib/time';
 
 export const metadata: Metadata = { title: 'Make a booking', description: "Book a table for up to 8, or a whole space for a private event, at Shenanigan's Snug in Cave Creek, Arizona." };
@@ -13,7 +13,7 @@ export default async function Booking({ searchParams }: { searchParams: Promise<
         : "Walk-ins are always welcome, but live music nights fill up early, so it's worth booking ahead. For nine or more, or a private event, use the inquiry form further down."} />
       <section className="dark booking">
         <div className="narrow" id="table">
-          {s.reservations ? <><ReserveForm rules={rulesOf(s)} today={today} start={start} /><p className="fine center">Tables are for up to 8. We hold yours for 15 minutes.</p></>
+          {s.reservations ? <><ReserveForm rules={rulesOf(s)} today={today} start={start} seats={seatsOf(spaces)} /><p className="fine center">Tables are for up to 8. We hold yours for 15 minutes.<br />More people, or want a space to yourselves? <a href="#private">Ask about a private event</a>.</p></>
             : <div className="center"><h2>Online booking is paused</h2><p>Walk-ins are always welcome at the bar.</p><Btn href="/contact">Hours and location</Btn></div>}
         </div>
         <Rule />

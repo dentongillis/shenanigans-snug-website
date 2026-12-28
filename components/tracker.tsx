@@ -47,7 +47,7 @@ export function Tracker({ token, start, where, phone }: { token: string; start: 
           </>
         ) : (
           <>
-            <dl><div><dt>When</dt><dd>{fmtDate(t.date, true)}, {fmtTime(t.time)}</dd></div><div><dt>Table</dt><dd>{t.guests} guest{t.guests === 1 ? '' : 's'}, {t.name}</dd></div>{where && <div><dt>Where</dt><dd>{where}</dd></div>}</dl>
+            <dl><div><dt>When</dt><dd>{fmtDate(t.date, true)}, {fmtTime(t.time)}</dd></div><div><dt>Table</dt><dd>{t.guests} guest{t.guests === 1 ? '' : 's'}, {t.name}</dd></div>{t.seat && <div><dt>Seating</dt><dd>{t.seat} (requested)</dd></div>}{where && <div><dt>Where</dt><dd>{where}</dd></div>}</dl>
             {['declined', 'cancelled', 'no_show'].includes(t.status) && <Link className="btn main" href="/booking">Choose another time</Link>}
           </>
         )}

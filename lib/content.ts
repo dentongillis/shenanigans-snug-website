@@ -1,7 +1,7 @@
 import 'server-only';
 import { NoDatabase, q } from './db';
 import { SEED_FLYERS, SEED_MENU, SEED_SETTINGS, SEED_SPACES, SEED_TYPES, SEED_EVENTS } from './seed';
-import type { EventType, Flyer, MenuItem, PubEvent, Settings, Space } from './types';
+import type { EventType, Flyer, MenuItem, PubEvent, Seat, Settings, Space } from './types';
 
 /** Public pages keep working from the built-in menu and calendar if the database is missing or down. */
 async function orSeed<T>(load: () => Promise<T>, seed: () => T): Promise<T> {
@@ -22,7 +22,13 @@ export const loadEvents = async () => (await q('select id, date, title, time, en
 export const loadTypes = async () => (await q('select id, name, color from event_types order by sort')) as EventType[];
 export const loadFlyers = async () => (await q('select * from flyers order by date, id')).map(flyerRow);
 
-export const loadSpaces = async () => (await q('select id, name, blurb, best, img, bookable from spaces order by sort, id')) as Space[];
+export const loadSpaces = async () => (await q('select id, name, blurb, best, img, bookable, seat from spaces order by sort, id')) as Space[];
+/** The seating choices on a table booking. They come from the spaces, so staff change them in Website. */
+export function seatsOf(spaces: Space[]): Seat[] {
+  const all = new Map<string, string[]>();
+  for (const s of spaces) if (s.bookable && s.seat) all.set(s.seat, [...(all.get(s.seat) ?? []), s.name]);
+  return [...all].map(([seat, names]) => ({ seat, spaces: names }));
+}
 
 export const getSpaces = () => orSeed(loadSpaces, () => SEED_SPACES);
 export const getSettings = () => orSeed(loadSettings, () => SEED_SETTINGS);

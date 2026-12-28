@@ -2,7 +2,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { addDays, azNow, dayBlocked, firstOpen, fmtTime, lastBookable, tableTimes } from '@/lib/time';
-import type { Rules } from '@/lib/types';
+import type { Rules, Seat } from '@/lib/types';
 
 export async function send(url: string, data: unknown): Promise<any> {
   let r: Response;
@@ -70,7 +70,7 @@ export function NewsletterForm({ source, name }: { source: 'popup' | 'contact' |
   );
 }
 
-export function ReserveForm({ rules, today, start }: { rules: Rules; today: string; start: { date?: string; time?: string; guests?: string } }) {
+export function ReserveForm({ rules, today, start, seats }: { rules: Rules; today: string; start: { date?: string; time?: string; guests?: string; space?: string }; seats: Seat[] }) {
   const router = useRouter();
   const [date, setDate] = useState(() => (start.date && tableTimes(rules, start.date, azNow()).length ? start.date : firstDay(rules, today)));
   const times = tableTimes(rules, date, azNow());
@@ -85,11 +85,13 @@ export function ReserveForm({ rules, today, start }: { rules: Rules; today: stri
       <label>Time<select name="time" required value={times.includes(time) ? time : prefer(times)} onChange={e => setTime(e.target.value)} suppressHydrationWarning>
         {times.map(t => <option key={t} value={t}>{fmtTime(t)}</option>)}{!times.length && <option value="">No tables that day</option>}</select></label>
       {why && <p className="err" role="status">{why}</p>}
+      {seats.length > 0 && <label>Where would you like to sit? <small>Optional</small><select name="seat" defaultValue={seats.find(x => x.spaces.includes(start.space ?? ''))?.seat ?? ''}>
+        <option value="">No preference</option>{seats.map(x => <option key={x.seat} value={x.seat}>{x.seat} ({x.spaces.join(', ')})</option>)}</select></label>}
       <div className="two">
         <label>Name<input name="name" autoComplete="name" maxLength={80} required /></label>
         <label>Mobile number<input name="phone" type="tel" autoComplete="tel" required /></label>
       </div>
-      <label>Anything we should know? <small>Optional</small><input name="note" maxLength={400} placeholder="Birthday, high chair, patio" /></label>
+      <label>Anything we should know? <small>Optional</small><input name="note" maxLength={400} placeholder="Birthday, high chair, allergies" /></label>
       <Trap />
       {s.error && <p className="err" role="alert">{s.error}</p>}
       <button className="btn main" type="submit" disabled={s.busy || !times.length}>{s.busy ? 'Sending' : 'Request this table'}</button>

@@ -40,7 +40,7 @@ const order = (o: Row): [Target, Fields] => ['orders', {
 }];
 const table = (r: Row): [Target, Fields] => ['tables', {
   fldqqwtLjChFkxctn: key(r.id), fldEFQxFaRKAdyv8w: r.name, fldOv2ZtA2tQEvjm3: TABLE[r.status], fldj0nEkzRR5M0XR8: iso(`${r.date}T${r.time}:00-07:00`), fld9OCLwurkQ4ub8M: r.guests, fldsEnGA4bxajPQvZ: r.phone,
-  fld7eOsI7UTrLnfpA: r.note, fldekuG8jXlGeSe3i: r.source === 'staff' ? 'Staff' : 'Website', fld5rkiCKoIs81tiP: iso(r.created_at),
+  fld7eOsI7UTrLnfpA: r.note, fldBazxTPOdhQQvSS: r.seat || null, fldekuG8jXlGeSe3i: r.source === 'staff' ? 'Staff' : 'Website', fld5rkiCKoIs81tiP: iso(r.created_at),
 }];
 function inquiry(i: Row): [Target, Fields] {
   const status = i.status === 'handled' ? 'Handled' : 'New';

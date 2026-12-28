@@ -82,3 +82,7 @@
 .daybook{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;margin:14px 0;padding:12px 16px;border:1px solid var(--line);border-radius:4px;background:#fff} .daybook strong{display:block;font-weight:600} .daybook.off{background:#fbeee3;border-color:#d9a27c}
 .calwork .day.nobook{background-image:repeating-linear-gradient(135deg,rgba(160,82,30,.13) 0 5px,transparent 5px 11px)} .calkey{display:flex;align-items:center;gap:9px;margin-top:10px} .calkey i{width:22px;height:16px;border:1px solid #c9a98f;background:repeating-linear-gradient(135deg,rgba(160,82,30,.3) 0 3px,transparent 3px 7px)}
 .sec>p{margin-bottom:12px} .sec>.rows+.panelbox{margin-top:14px} .staff .day span{overflow-wrap:break-word}
+.seat{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:30px;background:#e3eede;color:#1f3d17;font-style:normal;font-weight:600;font-size:.82rem;line-height:1.5;white-space:nowrap;vertical-align:1px} .pad .seat{background:#fde3bf;color:#17130a;font-size:.88rem}
+.grid3 .wide{grid-column:1/-1}
+.staff label{min-width:0} .staff input[type=file]{width:100%;max-width:100%;min-width:0;min-height:44px;padding:8px 0}
+.pad-table .seat{display:table;margin:3px 0} .staff [role=switch]{flex:none}

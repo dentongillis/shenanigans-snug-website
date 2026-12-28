@@ -1,4 +1,4 @@
-import { flyerRow, loadEvents, loadFlyers, loadMenu, loadSettings, loadSpaces, loadTypes, menuRow } from '@/lib/content';
+import { flyerRow, loadEvents, loadFlyers, loadMenu, loadSettings, loadSpaces, loadTypes, menuRow, seatsOf } from '@/lib/content';
 import { TEMP_DB, q } from '@/lib/db';
 import { HttpError, body, json, need, newToken, phone, route, sha, str } from '@/lib/http';
 import { claim, requireStaff, session } from '@/lib/staff-auth';
@@ -30,19 +30,20 @@ async function setStatus(table: 'orders' | 'reservations' | 'inquiries', req: Re
 
 async function feed() {
   const today = azNow().date;
-  const [settings, orders, reservations, inquiries, notices, unread, onToday, out] = await Promise.all([
+  const [settings, orders, reservations, inquiries, notices, unread, onToday, out, spaces] = await Promise.all([
     loadSettings(),
     q(`select id, name, phone, pickup, pickup_at as "pickupAt", items, subtotal_cents as "subtotalCents", note, status, created_at as "createdAt"
        from orders where status in ('new','preparing','ready') or created_at > now() - interval '14 days' order by pickup_at, id limit 500`),
-    q(`select id, date, time, guests, name, phone, note, status, source, created_at as "createdAt"
+    q(`select id, date, time, guests, name, phone, note, seat, status, source, created_at as "createdAt"
        from reservations where date >= $1 order by date, time, id limit 500`, [addDays(today, -7)]),
     q(`select id, kind, name, email, phone, date, guests, message, topic, status, created_at as "createdAt" from inquiries order by id desc limit 200`),
     q(`select id, kind, ref_id as "refId", title, body, read_at is not null as read, created_at as "createdAt" from notifications order by id desc limit 40`),
     q('select count(*)::int as n from notifications where read_at is null'),
     q(`select e.id, e.title, e.time, e.end_time as "end", e.note, coalesce(t.color, '#cfd6cf') as color from events e left join event_types t on t.id = e.kind where e.date = $1 order by e.time, e.id`, [today]),
     q('select id, name from menu_items where sold_out order by name'),
+    loadSpaces(),
   ]);
-  return { settings, orders, reservations, inquiries, notices, unread: unread[0].n, onToday, out, today, preview: TEMP_DB };
+  return { settings, orders, reservations, inquiries, notices, unread: unread[0].n, onToday, out, seats: seatsOf(spaces).map(s => s.seat), today, preview: TEMP_DB };
 }
 
 const content = async () => ({ spaces: await loadSpaces(), menu: await loadMenu(), events: await loadEvents(), types: await loadTypes(), flyers: await loadFlyers() });
@@ -60,7 +61,7 @@ function popupFields(v: unknown): Popup {
 async function spaceFields(req: Request) {
   const b = await body(req), img = okImage(b.img);
   if (!img) throw new HttpError(422, 'Add a photo of the space first.');
-  return [need(b.name, 60, 'Enter the name of the space.'), need(b.blurb, 400, 'Describe the space.'), str(b.best, 160), img, b.bookable !== false];
+  return [need(b.name, 60, 'Enter the name of the space.'), need(b.blurb, 400, 'Describe the space.'), str(b.best, 160), img, b.bookable !== false, str(b.seat, 40)];
 }
 
 async function menuFields(req: Request) {
@@ -128,8 +129,8 @@ const H: Record<string, Handler> = {
     const b = await body(req), date = str(b.date, 10), time = str(b.time, 5), guests = Number(b.guests);
     if (!isDate(date) || !isTime(time)) throw new HttpError(422, 'Choose a date and time.');
     if (!Number.isInteger(guests) || guests < 1 || guests > 300) throw new HttpError(422, 'Enter the number of guests.');
-    await q(`insert into reservations (token, date, time, guests, name, phone, note, status, source) values ($1,$2,$3,$4,$5,$6,$7,'confirmed','staff')`,
-      [newToken(), date, time, guests, need(b.name, 80, 'Enter a name.'), str(b.phone, 30) ? phone(b.phone) : '', str(b.note, 400)]);
+    await q(`insert into reservations (token, date, time, guests, name, phone, note, seat, status, source) values ($1,$2,$3,$4,$5,$6,$7,$8,'confirmed','staff')`,
+      [newToken(), date, time, guests, need(b.name, 80, 'Enter a name.'), str(b.phone, 30) ? phone(b.phone) : '', str(b.note, 400), str(b.seat, 40)]);
     return feed();
   },
   'POST notifications': async req => {
@@ -219,8 +220,8 @@ const H: Record<string, Handler> = {
   'GET subscribers': async () => q(`select id, email, name, source, created_at as "createdAt" from subscribers order by id desc limit 5000`),
   'DELETE subscribers/:id': async (_r, id) => { await q('delete from subscribers where id = $1', [id]); return { ok: true }; },
 
-  'POST spaces': async req => { await q('insert into spaces (name, blurb, best, img, bookable) values ($1,$2,$3,$4,$5)', await spaceFields(req)); return loadSpaces(); },
-  'PUT spaces/:id': async (req, id) => { one(await q('update spaces set name=$1, blurb=$2, best=$3, img=$4, bookable=$5 where id=$6 returning id', [...await spaceFields(req), id])); return loadSpaces(); },
+  'POST spaces': async req => { await q('insert into spaces (name, blurb, best, img, bookable, seat) values ($1,$2,$3,$4,$5,$6)', await spaceFields(req)); return loadSpaces(); },
+  'PUT spaces/:id': async (req, id) => { one(await q('update spaces set name=$1, blurb=$2, best=$3, img=$4, bookable=$5, seat=$6 where id=$7 returning id', [...await spaceFields(req), id])); return loadSpaces(); },
   'DELETE spaces/:id': async (_r, id) => { await q('delete from spaces where id = $1', [id]); return loadSpaces(); },
   'PATCH spaces/:id': async (req, id) => {
     const dir = (await body(req)).move === 'up' ? -1 : 1, all = await q('select id, sort from spaces order by sort, id'), i = all.findIndex(s => s.id === id), other = all[i + dir];

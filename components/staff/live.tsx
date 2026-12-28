@@ -100,12 +100,12 @@ function TableRow({ r, dated }: { r: Reservation; dated?: boolean }) {
   return (
     <li className={`row s-${r.status}`}>
       <div className="when"><b>{fmtTime(r.time)}</b>{dated && <span>{fmtDate(r.date)}</span>}</div>
-      <div className="who"><strong>{r.name}, {r.guests}</strong><span><Phone p={r.phone} />{r.source === 'staff' && ' Added by staff'}</span>{r.note && <em>{r.note}</em>}</div>
+      <div className="who"><strong>{r.name}, {r.guests}{r.seat && <i className="seat">{r.seat}</i>}</strong><span><Phone p={r.phone} />{r.source === 'staff' && ' Added by staff'}</span>{r.note && <em>{r.note}</em>}</div>
       <span className="tag">{TABLE_LABEL[r.status]}</span>
       <div className="acts">
         {r.status === 'requested' && <><button className="sbtn main" disabled={!!busy} onClick={() => set('confirmed', `${r.name}'s table is confirmed`)}>Confirm</button><button className="sbtn" disabled={!!busy} onClick={() => set('declined', `${r.name}'s request was declined`)}>Decline</button></>}
         {r.status === 'confirmed' && <><button className="sbtn main" disabled={!!busy} onClick={() => set('seated', `${r.name} is seated`)}>Seat them</button>
-          {r.phone && <a className="sbtn" href={text(r.phone, `Hi ${r.name}, your table for ${r.guests} at Shenanigan's Snug is confirmed for ${when}. We hold it for 15 minutes. See you soon!`)}>Text confirmation</a>}
+          {r.phone && <a className="sbtn" href={text(r.phone, `Hi ${r.name}, your table for ${r.guests} at Shenanigan's Snug is confirmed for ${when}.${r.seat ? ` Seating request: ${r.seat}.` : ''} We hold it for 15 minutes. See you soon!`)}>Text confirmation</a>}
           <button className="slink" disabled={!!busy} onClick={() => set('no_show', `${r.name} is marked as a no-show`)}>No-show</button><button className="slink" disabled={!!busy} onClick={() => set('cancelled', `${r.name}'s table was cancelled`)}>Cancel</button></>}
         {['declined', 'cancelled', 'no_show', 'seated'].includes(r.status) && <button className="slink" disabled={!!busy} onClick={() => set('confirmed', `${r.name}'s table is confirmed again`)}>Undo</button>}
       </div>
@@ -122,7 +122,7 @@ function ReservationsPanel() {
         <button type="button" className="sbtn main" aria-expanded={adding} onClick={() => setAdding(!adding)}>{adding ? 'Close the form' : 'Add a phone reservation'}</button></div>
       {adding && <form className="sform panelbox grid3" onSubmit={async e => { e.preventDefault(); if (await act('POST', 'reservations', Object.fromEntries(new FormData(e.currentTarget)), 'Reservation added')) setAdding(false); }}>
         <label>Date<input name="date" type="date" defaultValue={feed.today} required /></label><label>Time<input name="time" type="time" defaultValue="18:00" required /></label><label>Guests<input name="guests" type="number" min={1} max={300} defaultValue={2} required /></label>
-        <label>Name<input name="name" required maxLength={80} /></label><label>Phone (optional)<input name="phone" type="tel" /></label><label>Note (optional)<input name="note" maxLength={400} /></label>
+        <label>Name<input name="name" required maxLength={80} /></label><label>Phone (optional)<input name="phone" type="tel" /></label><label>Seating (optional)<select name="seat"><option value="">No preference</option>{feed.seats.map(x => <option key={x}>{x}</option>)}</select></label><label className="wide">Note (optional)<input name="note" maxLength={400} /></label>
         <button className="sbtn main">Add reservation</button></form>}
       {days.map(d => { const on = list.filter(r => r.date === d), live = on.filter(r => ['requested', 'confirmed', 'seated'].includes(r.status)); return (
         <section key={d} className="sec"><header><h2>{d === feed.today ? 'Today, ' : ''}{fmtDate(d, d !== feed.today)}</h2><span>{live.length} table{live.length === 1 ? '' : 's'}, {live.reduce((s, r) => s + r.guests, 0)} guests</span></header><ul className="rows">{on.map(r => <TableRow key={r.id} r={r} />)}</ul></section>); })}

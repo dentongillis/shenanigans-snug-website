@@ -13,7 +13,8 @@ export type DayOff = { id: string; from: string; to: string; reason: string; clo
 /** The message that opens over the landing page. `until` is the last day it shows; empty means no end. */
 /** With a `date`, the pop-up becomes an announcement: the title sits small above the date in big letters. */
 export type Popup = { on: boolean; title: string; date?: string; message: string; img: string; button: string; link: string; signup: boolean; until: string };
-export type Space = { id: number; name: string; blurb: string; best: string; img: string; /** False for walk-up spots: no booking button, and not offered for private events. */ bookable: boolean };
+export type Space = { id: number; name: string; blurb: string; best: string; img: string; /** False for walk-up spots: no booking button, and not offered for private events. */ bookable: boolean; /** What table bookings call this spot, such as "By Bar". Empty leaves it out of the seating choices. */ seat: string };
+export type Seat = { seat: string; spaces: string[] };
 export type Subscriber = { id: number; email: string; name: string; source: string; createdAt: string };
 export type Settings = {
   announcement: string; ordering: boolean; reservations: boolean; prepMinutes: number;
@@ -34,6 +35,8 @@ export type Order = {
 };
 export type Reservation = {
   id: number; date: string; time: string; guests: number; name: string; phone: string; note: string;
+  /** Where they asked to sit. Empty means no preference. */
+  seat: string;
   status: string; source: string; createdAt: string;
 };
 export type Inquiry = {
