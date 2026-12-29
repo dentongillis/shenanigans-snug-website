@@ -12,7 +12,7 @@ import { WebsitePanel } from './website';
 
 export type Feed = { settings: Settings; orders: Order[]; reservations: Reservation[]; inquiries: Inquiry[]; notices: Notice[]; unread: number; today: string; preview: boolean; onToday: { id: number; title: string; time: string; end: string; note: string; color: string }[]; out: { id: number; name: string }[]; seats: string[] };
 export type Content = { spaces: Space[]; menu: MenuItem[]; events: PubEvent[]; types: EventType[]; flyers: Flyer[] };
-type Session = { me: StaffMember | null; needsOwner: boolean; setupReady: boolean };
+type Session = { me: StaffMember | null; off: boolean; needsOwner: boolean; setupReady: boolean };
 export type Tab = 'today' | 'orders' | 'bookings' | 'contacts' | 'calendar' | 'menu' | 'website' | 'settings';
 
 type Ctx = {
@@ -61,14 +61,19 @@ export function StaffApp() {
     loadClerk().then(c => { setClerk(c); setSignedIn(!!c.isSignedIn); off = c.addListener(() => setSignedIn(!!c.isSignedIn)) ?? off; }).catch(() => setFailed(true));
     return () => off();
   }, []);
-  const check = useCallback(() => { setError(''); api('GET', 'session').then(setSession).catch(e => setError(e.message)); }, [api]);
+  // The owner adds people in Clerk, so a login the site hasn't met yet is let in here, as staff.
+  const check = useCallback(() => {
+    setError('');
+    api('GET', 'session').then(async (s: Session) => setSession(s.me || s.off || s.needsOwner ? s : await api('POST', 'session', { name: nameOf(await loadClerk()) }))).catch(e => setError(e.message));
+  }, [api]);
   useEffect(() => { if (signedIn) check(); else setSession(null); }, [signedIn, check]);
 
   if (failed) return <Gate title="Sign-in could not load"><p>Check your internet connection, then try again.</p><button className="sbtn main" onClick={() => location.reload()}>Try again</button></Gate>;
   if (!clerk) return <Gate title="Staff sign-in"><p role="status">Loading sign-in.</p></Gate>;
-  if (!signedIn) return <Gate title="Staff sign-in"><p>Orders, bookings, the menu and the calendar, all in one place.</p><SignIn clerk={clerk} /><p className="gate-new"><strong>First time here?</strong> Continue with Google or your email to make an account. Then enter the code from your manager.</p></Gate>;
+  if (!signedIn) return <Gate title="Staff sign-in"><p>Orders, bookings, the menu and the calendar, all in one place.</p><SignIn clerk={clerk} /><p className="gate-new"><strong>First time here?</strong> Use the email address the owner added for you. Not added yet? Ask them.</p></Gate>;
   if (error) return <Gate title="The staff area could not open"><p role="alert">{error}</p><button className="sbtn main" onClick={check}>Try again</button><SignOut clerk={clerk} /></Gate>;
   if (!session) return <Gate title="Staff sign-in"><p role="status">Checking your access.</p></Gate>;
+  if (session.off) return <Gate title="Your access is turned off"><p>If that&apos;s a mistake, ask the owner to turn it back on.</p><SignOut clerk={clerk} /></Gate>;
   if (!session.me) return <Claim clerk={clerk} session={session} api={api} done={setSession} />;
   return <Dashboard me={session.me} clerk={clerk} api={api} />;
 }
@@ -97,28 +102,28 @@ function SignIn({ clerk }: { clerk: any }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current!;
-    clerk.mountSignIn(el, { appearance: LOOK, routing: 'hash', withSignUp: true, forceRedirectUrl: `/staff${location.search}`, signUpForceRedirectUrl: `/staff${location.search}` });
+    clerk.mountSignIn(el, { appearance: LOOK, routing: 'hash', withSignUp: false, forceRedirectUrl: `/staff${location.search}` });
     return () => clerk.unmountSignIn(el);
   }, [clerk]);
   return <div ref={ref} />;
 }
 const SignOut = ({ clerk }: { clerk: any }) => <button className="sbtn" type="button" onClick={() => clerk.signOut({ redirectUrl: '/staff' })}>Sign out</button>;
 
+const nameOf = (clerk: any): string => clerk.user?.fullName || clerk.user?.primaryEmailAddress?.emailAddress || '';
 function Claim({ clerk, session, api, done }: { clerk: any; session: Session; api: Ctx['api']; done: (s: Session) => void }) {
   const [error, setError] = useState(''), [busy, setBusy] = useState(false);
-  const setup = session.needsOwner;
   return (
-    <Gate title={setup ? 'Set up the owner account' : 'Enter your invite code'}>
-      {setup && !session.setupReady ? <p>Add a setting named STAFF_SETUP_CODE in Vercel, at least 12 characters long, and redeploy. Then come back and enter it here to become the owner.</p> : (
+    <Gate title="Set up the owner account">
+      {!session.setupReady ? <p>Add a setting named STAFF_SETUP_CODE in Vercel, at least 12 characters long, and redeploy. Then come back and enter it here to become the owner.</p> : (
         <form className="sform" onSubmit={async e => {
           e.preventDefault(); setBusy(true); setError('');
-          try { done(await api('POST', 'session', { ...Object.fromEntries(new FormData(e.currentTarget)), name: clerk.user?.fullName || clerk.user?.primaryEmailAddress?.emailAddress || '' })); }
+          try { done(await api('POST', 'session', { ...Object.fromEntries(new FormData(e.currentTarget)), name: nameOf(clerk) })); }
           catch (x) { setError((x as Error).message); setBusy(false); }
         }}>
-          <label>{setup ? 'Setup code' : 'Invite code'}<input name="code" required autoComplete="off" autoCapitalize={setup ? 'none' : 'characters'} spellCheck={false} /></label>
-          <p className="hint">{setup ? 'This is the STAFF_SETUP_CODE saved in Vercel.' : 'An owner makes these in Settings. Each one works once, for 7 days.'}</p>
+          <label>Setup code<input name="code" required autoComplete="off" autoCapitalize="none" spellCheck={false} /></label>
+          <p className="hint">This is the STAFF_SETUP_CODE saved in Vercel.</p>
           {error && <p className="bad" role="alert">{error}</p>}
-          <button className="sbtn main" disabled={busy}>{setup ? 'Become the owner' : 'Join the staff area'}</button>
+          <button className="sbtn main" disabled={busy}>Become the owner</button>
         </form>)}
       <SignOut clerk={clerk} />
     </Gate>

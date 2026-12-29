@@ -23,9 +23,10 @@ Do these before merging to `main`. Every push to `main` updates the live site.
 2. **Pick a setup code.** In Vercel, open Settings, then Environment Variables, and add `STAFF_SETUP_CODE` with a private phrase of at least 12 characters.
 3. **Connect Airtable (optional).** Add `AIRTABLE_TOKEN` in the same place: a personal access token with `data.records:read` and `data.records:write` for the Shenanigans Snug base only. Everything guests send is then copied there. Settings in the staff area shows whether the copy is up to date.
 4. **Merge to `main`.**
-5. **Become the owner.** Open `/staff`, sign in, and enter the setup code. It works once. Everyone else joins with an invite code you create in Settings.
-6. **Fill in the real details** in Settings: corner, street address, ZIP, phone, email and hours. Check the calendar too, since most months hold example events.
-7. **On opening day**, open Website and switch off "Opening soon". Online ordering has its own switch in Orders. Then change or switch off the pop-up.
+5. **Become the owner.** Open `/staff`, sign in, and enter the setup code. It works once.
+6. **Close sign-ups.** In Clerk, open Access mode, choose Invite-only and save. From then on only people you create under Users in Clerk get a login, and that login opens the staff area. Settings shows who has access and warns you if sign-ups are open.
+7. **Fill in the real details** in Settings: corner, street address, ZIP, phone, email and hours. Check the calendar too, since most months hold example events.
+8. **On opening day**, open Website and switch off "Opening soon". Online ordering has its own switch in Orders. Then change or switch off the pop-up.
 
 Without a database, the live site still shows every page, but orders, reservations and messages are refused with a clear message, so nothing is lost silently.
 

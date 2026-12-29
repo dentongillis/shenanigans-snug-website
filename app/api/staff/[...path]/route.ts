@@ -1,12 +1,13 @@
 import { flyerRow, loadEvents, loadFlyers, loadMenu, loadSettings, loadSpaces, loadTypes, menuRow, seatsOf } from '@/lib/content';
 import { TEMP_DB, q } from '@/lib/db';
-import { HttpError, body, json, need, newToken, phone, route, sha, str } from '@/lib/http';
-import { claim, requireStaff, session } from '@/lib/staff-auth';
+import { HttpError, body, json, need, newToken, phone, route, str } from '@/lib/http';
+import { CLERK_DOMAIN } from '@/lib/clerk-key';
+import { signUps } from '@/lib/clerk-signups';
+import { claim, join, requireStaff, session } from '@/lib/staff-auth';
 import { addDays, azNow, isDate, isTime, REPEAT_MAX, repeatDates, toMins, type Every } from '@/lib/time';
 import type { DayHours, DayOff, Popup, Settings } from '@/lib/types';
 import { AIRTABLE_ON, airtableStatus, sync, syncNow } from '@/lib/airtable';
 import { after } from 'next/server';
-import { randomInt } from 'node:crypto';
 
 type Ctx = { params: Promise<{ path: string[] }> };
 type Handler = (req: Request, id: number, raw: string) => Promise<unknown>;
@@ -245,22 +246,15 @@ const H: Record<string, Handler> = {
 const color = (v: unknown) => { const s = str(v, 7); if (!/^#[0-9a-f]{6}$/i.test(s)) throw new HttpError(422, 'Choose a color.'); return s; };
 
 const OWNER: Record<string, Handler> = {
-  'GET team': async () => ({
-    staff: await q(`select user_id as "userId", name, role from staff order by created_at`),
-    invites: await q(`select id, name, role, expires_at as "expiresAt" from staff_invites where used_at is null and expires_at > now() order by id desc`),
-  }),
-  'POST team': async req => {
-    const b = await body(req), name = need(b.name, 80, 'Enter their name.');
-    const code = Array.from({ length: 10 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[randomInt(31)]).join('');
-    await q(`insert into staff_invites (code_hash, name, role, expires_at) values ($1, $2, $3, now() + interval '7 days')`, [sha(code), name, b.role === 'owner' ? 'owner' : 'staff']);
-    return { code: `${code.slice(0, 5)}-${code.slice(5)}` };
+  'GET team': async () => {
+    const [staff, signups] = await Promise.all([q(`select user_id as "userId", name, role from staff where clerk = $1 order by role = 'off', created_at`, [CLERK_DOMAIN]), signUps()]);
+    return { staff, signups };
   },
-  'DELETE team/:id': async (req, id, raw) => {
-    if (/^\d+$/.test(raw)) await q('delete from staff_invites where id = $1 and used_at is null', [id]);
-    else {
-      if ((await requireStaff(req, true)).userId === raw) throw new HttpError(409, "You can't remove yourself. Ask another owner.");
-      await q('delete from staff where user_id = $1', [raw]);
-    }
+  'PATCH team/:id': async (req, id, raw) => {
+    const role = (await body(req)).role;
+    if (role !== 'owner' && role !== 'staff' && role !== 'off') throw new HttpError(422, 'Choose what they can do.');
+    if ((await requireStaff(req, true)).userId === raw) throw new HttpError(409, "You can't change your own access. Ask another owner.");
+    if (!(await q('update staff set role = $1 where user_id = $2 and clerk = $3 returning 1', [role, raw, CLERK_DOMAIN])).length) throw new HttpError(404, 'That person is no longer on the list.');
     return { ok: true };
   },
 };
@@ -268,7 +262,7 @@ const OWNER: Record<string, Handler> = {
 const handle = route<Ctx>(async (req, { params }) => {
   const path = (await params).path;
   if (path.length === 1 && path[0] === 'session') {
-    if (req.method === 'POST') { const b = await body(req); await claim(req, need(b.code, 200, 'Enter your code.'), str(b.name, 80)); }
+    if (req.method === 'POST') { const b = await body(req); if ('code' in b) await claim(req, need(b.code, 200, 'Enter your code.'), str(b.name, 80)); else await join(req, str(b.name, 80)); }
     return json(await session(req));
   }
   const key = `${req.method} ${path[0]}${path.length === 2 ? '/:id' : ''}`;

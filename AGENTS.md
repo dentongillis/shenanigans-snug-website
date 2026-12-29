@@ -15,7 +15,7 @@ Next.js (App Router), React, plain CSS, Postgres. The owners are not developers,
 | `lib/photos.ts` | Stock photos used on the public pages |
 | `components/logo.tsx` | The text logo as a vector, and the shamrock |
 | `components/popup.tsx` | The home page pop-up. The staff preview uses the same card |
-| `lib/staff-auth.ts` | Clerk token check, invite codes, roles |
+| `lib/staff-auth.ts` | Clerk token check, roles, who gets in |
 | `lib/time.ts` | Arizona time, opening hours, pickup and table times |
 | `lib/order.ts` | Prices and paid extras |
 | `data/` | Seed menu and confirmed past events. Used only on first run and as a fallback |
@@ -23,7 +23,7 @@ Next.js (App Router), React, plain CSS, Postgres. The owners are not developers,
 
 ## Rules to keep
 
-- **Being signed in is not being staff.** Clerk sign-up is open to the public, so every staff route goes through `requireStaff`, which checks the `staff` table.
+- **Being signed in is not being staff.** Every staff route goes through `requireStaff`, which checks the `staff` table. A new login is only added there by `join`, and only while Clerk itself says sign-ups are closed (`lib/clerk-signups.ts`). Never let it pass when that answer is open or unknown.
 - **Prices come from the database**, never from the browser. See `priceOrder`.
 - **Never accept a request that can't be stored.** With no `DATABASE_URL`, production refuses requests (503). Previews and local runs use a throwaway in-memory database (`TEMP_DB`), where any signed-in user is an owner because there is nothing private in it.
 - **Schema changes:** add them to `ADDED` in `lib/db.ts`, written so they can run twice, and widen the check in `prepare` that decides whether an existing database needs them (today it looks for `airtable_queue`).

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { DAYS, fmtDate, azNow } from '@/lib/time';
+import { DAYS } from '@/lib/time';
 import { useStaff } from './app';
 
 export function SettingsPanel() {
@@ -42,19 +42,29 @@ function AirtableCard() {
   );
 }
 
-type TeamData = { staff: { userId: string; name: string; role: string }[]; invites: { id: number; name: string; role: string; expiresAt: string }[] };
+type Person = { userId: string; name: string; role: 'owner' | 'staff' | 'off' };
+type TeamData = { staff: Person[]; signups: 'closed' | 'open' | 'unknown' };
+const ROLE = { owner: 'Owner: can do everything, including who has access', staff: 'Staff: everything except who has access', off: 'Access turned off' };
 function Team() {
-  const { api, act, me, say } = useStaff(), [t, setT] = useState<TeamData | null>(null), [code, setCode] = useState<{ code: string; name: string } | null>(null), [sure, setSure] = useState('');
+  const { api, act, me, say } = useStaff(), [t, setT] = useState<TeamData | null>(null), [sure, setSure] = useState('');
   const load = () => api<TeamData>('GET', 'team').then(setT).catch(e => say(e.message, true));
   useEffect(() => { load(); }, []); // eslint-disable-line
-  const remove = async (id: string, name: string) => { if (sure !== id) return setSure(id); if (await act('DELETE', `team/${id}`, undefined, `${name} no longer has access`)) load(); setSure(''); };
+  const change = async (p: Person, role: Person['role'], done: string) => {
+    const k = p.userId + role;
+    if (role !== 'staff' && sure !== k) return setSure(k);
+    setSure(''); if (await act('PATCH', `team/${encodeURIComponent(p.userId)}`, { role }, done)) load();
+  };
+  const btn = (p: Person, role: Person['role'], label: string, again: string, done: string) => <button type="button" className={`slink${sure === p.userId + role ? ' bad' : ''}`} onBlur={() => setSure('')} onClick={() => change(p, role, done)}>{sure === p.userId + role ? again : label}</button>;
   return (
     <section className="sec"><header><h2>Who can use the staff area</h2></header>
-      {t && <ul className="rows">{t.staff.map(p => <li key={p.userId} className="row"><div className="who"><strong>{p.name}</strong><span>{p.role === 'owner' ? 'Owner: can do everything, including invites' : 'Staff: everything except managing access'}</span></div>{p.userId === me.userId ? <span>You</span> : <button type="button" className={`slink${sure === p.userId ? ' bad' : ''}`} onBlur={() => setSure('')} onClick={() => remove(p.userId, p.name)}>{sure === p.userId ? `Tap again to remove ${p.name}` : 'Remove access'}</button>}</li>)}
-        {t.invites.map(i => <li key={i.id} className="row"><div className="who"><strong>{i.name}</strong><span>Invited, code works until {fmtDate(azNow(new Date(i.expiresAt)).date)}</span></div><button type="button" className="slink" onClick={() => remove(String(i.id), i.name)}>{sure === String(i.id) ? 'Tap again to cancel it' : 'Cancel invite'}</button></li>)}</ul>}
-      {code && <div className="alert soft" role="status">Code for {code.name}: <strong className="code">{code.code}</strong> Send it to them with the link shenaniganssnug.com/staff. It works once and won&apos;t be shown again.</div>}
-      <form className="sform panelbox grid3" onSubmit={async e => { e.preventDefault(); const f = e.currentTarget, v = Object.fromEntries(new FormData(f)) as { name: string }, r = await act('POST', 'team', v); if (r) { setCode({ code: r.code, name: v.name }); f.reset(); load(); } }}>
-        <label>Name<input name="name" required maxLength={80} /></label><label>Access<select name="role"><option value="staff">Staff</option><option value="owner">Owner</option></select></label><button className="sbtn main">Create invite code</button></form>
+      {t?.signups === 'open' && <div className="alert" role="status"><strong>Anyone can make a login right now, so new people are kept out.</strong> In Clerk, open Access mode, choose Invite-only and save. Then only people you add can come in.</div>}
+      {t?.signups === 'unknown' && <div className="alert soft" role="status">Clerk isn&apos;t answering, so new people can&apos;t come in just now. Everyone on this list still can.</div>}
+      {t && <ul className="rows">{t.staff.map(p => <li key={p.userId} className="row"><div className="who"><strong>{p.name}</strong><span>{ROLE[p.role]}</span></div>{p.userId === me.userId ? <span>You</span> : <div className="acts">
+        {p.role === 'staff' && btn(p, 'owner', 'Make owner', `Tap again to make ${p.name} an owner`, `${p.name} is now an owner`)}
+        {p.role === 'owner' && btn(p, 'staff', 'Make staff', '', `${p.name} is now staff`)}
+        {p.role === 'off' ? btn(p, 'staff', 'Turn access on', '', `${p.name} can use the staff area again`) : btn(p, 'off', 'Turn access off', `Tap again to turn off ${p.name}`, `${p.name} no longer has access`)}</div>}</li>)}</ul>}
+      <div className="panelbox addpeople"><h3>Add someone</h3><ol><li>In Clerk, open Users and choose Create user. Enter their email and a starting password that isn&apos;t used anywhere else.</li><li>Tell them to sign in at shenaniganssnug.com/staff with that email or its Google account. They show up here after that.</li></ol>
+        <a className="sbtn" href="https://dashboard.clerk.com" target="_blank" rel="noreferrer">Open Clerk</a></div>
     </section>
   );
 }
