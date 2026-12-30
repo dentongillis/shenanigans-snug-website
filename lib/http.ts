@@ -3,6 +3,8 @@ import { createHash, randomBytes } from 'node:crypto';
 import { after } from 'next/server';
 import { sync } from './airtable';
 import { NoDatabase, q } from './db';
+import type { AlertKind } from './text-format';
+import { flush, queue } from './texts';
 
 export class HttpError extends Error {
   constructor(public status: number, message: string) { super(message); }
@@ -13,7 +15,7 @@ export const newToken = () => randomBytes(18).toString('base64url');
 
 export function route<C>(fn: (req: Request, ctx: C) => Promise<Response>) {
   return async (req: Request, ctx: C) => {
-    try { const r = await fn(req, ctx); if (req.method !== 'GET') after(sync); return r; }
+    try { const r = await fn(req, ctx); if (req.method !== 'GET') { after(sync); after(flush); } return r; }
     catch (e) {
       if (e instanceof HttpError) return json({ error: e.message }, e.status);
       if (e instanceof NoDatabase) return json({ error: "Online requests aren't switched on yet. Please stop in and see us." }, 503);
@@ -58,5 +60,8 @@ export async function limit(req: Request, bucket: string, max: number) {
   if (n > max) throw new HttpError(429, 'That was a lot of requests in a short time. Please wait ten minutes and try again.');
 }
 
-export const notify = (kind: string, refId: number, title: string, text: string) =>
-  q('insert into notifications (kind, ref_id, title, body) values ($1, $2, $3, $4)', [kind, refId, title, text]);
+/** Tells staff about something new: in the staff area, and by text to those who asked. `line` is the text's own wording. */
+export async function notify(kind: string, refId: number, title: string, text: string, alert: AlertKind, line: string) {
+  await q('insert into notifications (kind, ref_id, title, body) values ($1, $2, $3, $4)', [kind, refId, title, text]);
+  await queue(alert, line).catch(e => console.error('text alert', e)); // A booking never fails because of a text.
+}

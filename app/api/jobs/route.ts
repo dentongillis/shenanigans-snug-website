@@ -1,5 +1,6 @@
 import { q } from '@/lib/db';
 import { HttpError, email, json, limit, need, notify, phone, route, str } from '@/lib/http';
+import { plain } from '@/lib/text-format';
 import { RESUME_MAX, resumeKind, resumeName } from '@/lib/resume';
 
 const TOO_BIG = 'That file is too large. Use one under 4 MB.';
@@ -23,6 +24,7 @@ export const POST = route(async req => {
   const vals = [name, mail, tel, `Interested in: ${role}\n\n${about}`, doc?.name ?? ''];
   // One statement, so an application is never saved without its resume.
   const [row] = doc ? await q(`with i as (${cols}) insert into resumes (inquiry_id, mime, bytes) select id, $6, $7 from i returning inquiry_id as id`, [...vals, doc.mime, doc.bytes]) : await q(cols, vals);
-  await notify('message', row.id, `Job application from ${name}`, `${role}${doc ? ', resume attached' : ''}`);
+  await notify('message', row.id, `Job application from ${name}`, `${role}${doc ? ', resume attached' : ''}`,
+    'jobs', `New job application. ${plain(name)}, ${plain(role)}${doc ? ', with a resume' : ''}.`);
   return json({ ok: true }, 201);
 });

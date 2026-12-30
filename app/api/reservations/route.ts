@@ -1,6 +1,7 @@
 import { loadSettings, loadSpaces, seatsOf } from '@/lib/content';
 import { q } from '@/lib/db';
 import { HttpError, body, json, limit, need, newToken, notify, phone, route, str } from '@/lib/http';
+import { plain } from '@/lib/text-format';
 import { azNow, dayBlocked, fmtDate, fmtTime, isDate, tableTimes } from '@/lib/time';
 
 export const POST = route(async req => {
@@ -19,6 +20,7 @@ export const POST = route(async req => {
   if (seat && !seatsOf(await loadSpaces()).some(s => s.seat === seat)) throw new HttpError(422, 'That seating choice is no longer offered. Choose another one, or leave it on no preference.');
   const [row] = await q(`insert into reservations (token, date, time, guests, name, phone, note, seat) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id, token`,
     [newToken(), date, time, guests, name, tel, str(b.note, 400), seat]);
-  await notify('reservation', row.id, `Table request from ${name}`, `${guests} guest${guests === 1 ? '' : 's'}, ${fmtDate(date)} at ${fmtTime(time)}${seat ? `, ${seat}` : ''}`);
+  await notify('reservation', row.id, `Table request from ${name}`, `${guests} guest${guests === 1 ? '' : 's'}, ${fmtDate(date)} at ${fmtTime(time)}${seat ? `, ${seat}` : ''}`,
+    'tables', `New table request. ${plain(name)}, ${guests} guest${guests === 1 ? '' : 's'}, ${fmtDate(date)} at ${fmtTime(time)}${seat ? `, ${plain(seat)}` : ''}.`);
   return json({ token: row.token }, 201);
 });

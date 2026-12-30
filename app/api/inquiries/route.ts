@@ -1,5 +1,6 @@
 import { q } from '@/lib/db';
 import { HttpError, body, email, json, limit, need, notify, phone, route, str } from '@/lib/http';
+import { plain } from '@/lib/text-format';
 import { azNow, fmtDate, isDate } from '@/lib/time';
 
 export const POST = route(async req => {
@@ -20,6 +21,7 @@ export const POST = route(async req => {
   const [row] = await q(`insert into inquiries (kind, name, email, phone, date, guests, message, topic) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id`,
     [party ? 'party' : 'message', name, mail, tel, date, guests, message, str(b.topic, 80)]);
   await notify(party ? 'party' : 'message', row.id, party ? `Party request from ${name}` : `Message from ${name}`,
-    party ? `${guests} guests, ${fmtDate(date)}` : message.slice(0, 120));
+    party ? `${guests} guests, ${fmtDate(date)}` : message.slice(0, 120),
+    party ? 'private' : 'messages', party ? `New private event request. ${plain(name)}, ${guests} guests, ${fmtDate(date)}.` : `New message from ${plain(name)}.`);
   return json({ ok: true }, 201);
 });

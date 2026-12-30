@@ -2,6 +2,7 @@ import { loadMenu, loadSettings } from '@/lib/content';
 import { q } from '@/lib/db';
 import { HttpError, body, json, limit, need, newToken, notify, phone, route, str } from '@/lib/http';
 import { OrderError, money, priceOrder } from '@/lib/order';
+import { plain } from '@/lib/text-format';
 import { azNow, fmtDate, fmtTime, pickupSlots } from '@/lib/time';
 
 export const POST = route(async req => {
@@ -27,6 +28,7 @@ export const POST = route(async req => {
     [newToken(), key, name, tel, when, at.toISOString(), JSON.stringify(priced.items), priced.subtotalCents, str(b.note, 400)]);
   if (!row) return json({ token: (await q('select token from orders where request_key = $1', [key]))[0].token });
   const count = priced.items.reduce((s, i) => s + i.qty, 0);
-  await notify('order', row.id, `New order #${100 + row.id} from ${name}`, `${count} item${count === 1 ? '' : 's'}, ${money(priced.subtotalCents)}. Pickup: ${when}`);
+  await notify('order', row.id, `New order #${100 + row.id} from ${name}`, `${count} item${count === 1 ? '' : 's'}, ${money(priced.subtotalCents)}. Pickup: ${when}`,
+    'orders', `New order #${100 + row.id}. ${plain(name)}, ${count} item${count === 1 ? '' : 's'}, pickup ${when}.`);
   return json({ token: row.token }, 201);
 });

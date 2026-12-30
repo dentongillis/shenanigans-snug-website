@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { DAYS } from '@/lib/time';
 import { useStaff } from './app';
+import { TextAlerts } from './texts';
 
 export function SettingsPanel() {
   const { feed, act, me } = useStaff(), s = feed.settings, [hours, setHours] = useState(s.hours);
@@ -16,6 +17,7 @@ export function SettingsPanel() {
           {[1, 2, 3, 4, 5, 6, 0].map(d => { const h = hours[d]; return <div key={d} className="hourrow"><label className="check"><input type="checkbox" checked={!!h} onChange={e => day(d, e.target.checked ? { open: '11:00', close: '22:00' } : null)} />{DAYS[d]}</label>{h ? <><input type="time" aria-label={`${DAYS[d]} opens`} required value={h.open} onChange={e => day(d, { ...h, open: e.target.value })} /><input type="time" aria-label={`${DAYS[d]} closes`} required value={h.close} onChange={e => day(d, { ...h, close: e.target.value })} /></> : <span>Closed</span>}</div>; })}
           <p className="hint">These also set which pickup and table times guests can choose.</p><button className="sbtn main">Save hours</button></form>
       </div>
+      <TextAlerts />
       <section className="sec"><header><h2>Set up the kitchen iPad</h2></header><div className="panelbox"><ol className="howto">
         <li>On the iPad, open <strong>shenaniganssnug.com/staff</strong> in Safari and sign in.</li>
         <li>Tap <strong>iPad view</strong>, then Safari&apos;s share button, then <strong>Add to Home Screen</strong>. Next time, open it from that icon and it fills the whole screen.</li>

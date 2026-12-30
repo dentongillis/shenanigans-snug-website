@@ -1,8 +1,10 @@
 import { flyerRow, loadEvents, loadFlyers, loadMenu, loadSettings, loadSpaces, loadTypes, menuRow, seatsOf } from '@/lib/content';
 import { TEMP_DB, q } from '@/lib/db';
-import { HttpError, body, json, need, newToken, phone, route, str } from '@/lib/http';
+import { HttpError, body, json, limit, need, newToken, phone, route, str } from '@/lib/http';
 import { CLERK_DOMAIN } from '@/lib/clerk-key';
 import { signUps } from '@/lib/clerk-signups';
+import { type AlertKind, e164, isAlert } from '@/lib/text-format';
+import { TEXTS_ON, checkCode, flush, removePerson, savePerson, sendCode, textStatus } from '@/lib/texts';
 import { claim, join, requireStaff, session } from '@/lib/staff-auth';
 import { addDays, azNow, isDate, isTime, REPEAT_MAX, repeatDates, toMins, type Every } from '@/lib/time';
 import type { DayHours, DayOff, Popup, Settings } from '@/lib/types';
@@ -116,10 +118,37 @@ async function flyerFields(req: Request) {
 }
 function one<T>(rows: T[]) { if (!rows.length) throw new HttpError(404, 'That entry no longer exists.'); return rows[0]; }
 
+/** Text alerts belong to the person signed in. Owners also see who gets them. */
+async function alerts(req: Request) { const me = await requireStaff(req); return textStatus(me.userId, me.role === 'owner'); }
+async function texted(req: Request, id: string) {
+  await limit(req, 'textcode', 5);
+  const bad = await sendCode(id);
+  if (bad) throw new HttpError(422, bad);
+  return alerts(req);
+}
+
 let swept = 0;
 const H: Record<string, Handler> = {
   // The kitchen iPad asks for this all day, so it also picks up anything Airtable missed earlier.
-  'GET feed': async () => { if (AIRTABLE_ON && Date.now() - swept > 60_000) { swept = Date.now(); after(sync); } return feed(); },
+  'GET feed': async () => { if ((AIRTABLE_ON || TEXTS_ON) && Date.now() - swept > 60_000) { swept = Date.now(); after(sync); after(flush); } return feed(); },
+  'GET alerts': req => alerts(req),
+  'PUT alerts': async req => {
+    const b = await body(req), me = await requireStaff(req), kinds = Array.isArray(b.kinds) ? [...new Set(b.kinds.filter(isAlert))] as AlertKind[] : [];
+    const to = e164(str(b.phone, 30));
+    if (!to) throw new HttpError(422, 'Enter a US mobile number with the area code, like 480 555 0142.');
+    if (!kinds.length) throw new HttpError(422, 'Choose at least one thing to be texted about.');
+    const code = await savePerson(me.userId, to, kinds, b.quiet !== false, b.agree === true);
+    if (code === null) throw new HttpError(422, 'Tick the box to agree to get texts.');
+    return code && TEXTS_ON ? texted(req, me.userId) : alerts(req);
+  },
+  'POST alerts': async req => {
+    const b = await body(req), me = await requireStaff(req);
+    if (!('code' in b)) return texted(req, me.userId);
+    const bad = await checkCode(me.userId, str(b.code, 12));
+    if (bad) throw new HttpError(422, bad);
+    return alerts(req);
+  },
+  'DELETE alerts': async req => { await removePerson((await requireStaff(req)).userId); return alerts(req); },
   'GET airtable': airtableStatus,
   'POST airtable': syncNow,
   'GET content': content,
