@@ -52,7 +52,7 @@ function inquiry(i: Row): [Target, Fields] {
     const m = /^Interested in: (.+)\n+([\s\S]*)$/.exec(i.message);
     return ['jobs', {
       fld9S7SZifhdN6wSQ: key(i.id), fld3JqnUOxtsAkotp: i.name, fldte1FyENy3yHKHK: status, fldhVfsZLa2gGwmvR: m?.[1] ?? '', fldk22TJvyDAbg8ng: m?.[2] ?? i.message, fldZpeixzwdUhda0a: i.email,
-      fldxUsJdpWXcQ33B2: i.phone, fldsobTHAmhtXi6ID: iso(i.created_at),
+      fldxUsJdpWXcQ33B2: i.phone, fldFMVbWMlyYZrzzG: i.resume, fldsobTHAmhtXi6ID: iso(i.created_at),
     }];
   }
   return ['message', {

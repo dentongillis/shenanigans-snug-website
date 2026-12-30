@@ -35,7 +35,7 @@ export default async function Story() {
         </div>
       </section>
       <section className="cream behind">
-        <div data-rise><Kicker>Jobs</Kicker><h2>Come and pour<br />with us</h2><p>Bartenders, cooks, servers and musicians: tell us who you are.</p><Btn href="/contact?topic=Jobs#message">Join the team</Btn></div>
+        <div data-rise><Kicker>Jobs</Kicker><h2>Come and pour<br />with us</h2><p>Bartenders, cooks, servers and musicians: tell us who you are.</p><Btn href="/jobs#apply">Join the team</Btn></div>
         <img src={photo(PHOTOS.pour, 1600)} alt="A pint being pulled at the tap" loading="lazy" data-rise />
       </section>
     </>

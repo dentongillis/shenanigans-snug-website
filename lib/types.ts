@@ -41,7 +41,9 @@ export type Reservation = {
 };
 export type Inquiry = {
   id: number; kind: 'party' | 'message'; name: string; email: string; phone: string; date: string;
-  guests: number | null; message: string; topic: string; status: string; createdAt: string;
+  guests: number | null; message: string; topic: string;
+  /** File name of the resume on a job application, or empty. */
+  resume: string; status: string; createdAt: string;
 };
 export type Notice = { id: number; kind: string; refId: number; title: string; body: string; read: boolean; createdAt: string };
 export type StaffMember = { userId: string; name: string; role: 'owner' | 'staff' };

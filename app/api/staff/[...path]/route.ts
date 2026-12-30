@@ -37,7 +37,7 @@ async function feed() {
        from orders where status in ('new','preparing','ready') or created_at > now() - interval '14 days' order by pickup_at, id limit 500`),
     q(`select id, date, time, guests, name, phone, note, seat, status, source, created_at as "createdAt"
        from reservations where date >= $1 order by date, time, id limit 500`, [addDays(today, -7)]),
-    q(`select id, kind, name, email, phone, date, guests, message, topic, status, created_at as "createdAt" from inquiries order by id desc limit 200`),
+    q(`select id, kind, name, email, phone, date, guests, message, topic, resume, status, created_at as "createdAt" from inquiries order by id desc limit 200`),
     q(`select id, kind, ref_id as "refId", title, body, read_at is not null as read, created_at as "createdAt" from notifications order by id desc limit 40`),
     q('select count(*)::int as n from notifications where read_at is null'),
     q(`select e.id, e.title, e.time, e.end_time as "end", e.note, coalesce(t.color, '#cfd6cf') as color from events e left join event_types t on t.id = e.kind where e.date = $1 order by e.time, e.id`, [today]),
@@ -125,6 +125,11 @@ const H: Record<string, Handler> = {
   'GET content': content,
   'PATCH orders/:id': (req, id) => setStatus('orders', req, id),
   'PATCH reservations/:id': (req, id) => setStatus('reservations', req, id),
+  'GET resumes/:id': async (_req, id) => {
+    const [r] = await q('select mime, bytes from resumes where inquiry_id = $1', [id]);
+    if (!r) throw new HttpError(404, 'That resume is no longer here.');
+    return new Response(new Uint8Array(r.bytes), { headers: { 'Content-Type': r.mime, 'Content-Disposition': 'attachment', 'Cache-Control': 'private, no-store' } });
+  },
   'PATCH inquiries/:id': (req, id) => setStatus('inquiries', req, id),
   'POST reservations': async req => {
     const b = await body(req), date = str(b.date, 10), time = str(b.time, 5), guests = Number(b.guests);
@@ -270,6 +275,7 @@ const handle = route<Ctx>(async (req, { params }) => {
   await requireStaff(req, key in OWNER);
   if (!h) throw new HttpError(404, 'Not found.');
   const raw = path[1] ?? '', id = /^\d{1,9}$/.test(raw) ? Number(raw) : 0;
-  return json(await h(req, id, raw));
+  const out = await h(req, id, raw);
+  return out instanceof Response ? out : json(out);
 });
 export { handle as DELETE, handle as GET, handle as PATCH, handle as POST, handle as PUT };

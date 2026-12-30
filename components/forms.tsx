@@ -1,12 +1,13 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { addDays, azNow, dayBlocked, firstOpen, fmtTime, lastBookable, tableTimes } from '@/lib/time';
+import { RESUME_ACCEPT, RESUME_MAX } from '@/lib/resume';
 import type { Rules, Seat } from '@/lib/types';
 
 export async function send(url: string, data: unknown): Promise<any> {
   let r: Response;
-  try { r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); }
+  try { r = await fetch(url, { method: 'POST', ...(data instanceof FormData ? { body: data } : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }) }); }
   catch { throw new Error("We couldn't reach the pub. Check your connection and try again."); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || 'That did not go through. Please try again.');
@@ -122,7 +123,7 @@ export function PartyForm({ today, spaces, space }: { today: string; spaces: str
   );
 }
 
-const TOPICS = ['Something else', 'Playing live music', 'Jobs', 'Feedback', 'Lost and found'];
+const TOPICS = ['Something else', 'Playing live music', 'Feedback', 'Lost and found'];
 export function MessageForm({ topic }: { topic?: string }) {
   const [done, setDone] = useState(false), s = useSend('/api/inquiries', () => setDone(true));
   if (done) return <div className="done" role="status"><h3>Message sent</h3><p>Thanks for the note. We read everything.</p></div>;
@@ -141,23 +142,46 @@ export function MessageForm({ topic }: { topic?: string }) {
   );
 }
 
+/** Phone photos of a resume are often too large to send, so pictures are made smaller first. */
+async function readyResume(file: File): Promise<File> {
+  if (file.type.startsWith('image/')) {
+    const { toJpeg } = await import('./staff/upload');
+    const jpg = await toJpeg(file, 2200).catch(() => { throw new Error("That picture couldn't be opened. Try a screenshot of it, a PDF or a Word document."); });
+    return new File([jpg], file.name, { type: 'image/jpeg' });
+  }
+  if (!/\.(pdf|docx?)$/i.test(file.name)) throw new Error('Use a PDF, a Word document or a photo of your resume.');
+  if (file.size > RESUME_MAX) throw new Error('That file is too large. Use one under 4 MB, or a photo of your resume.');
+  return file;
+}
 export function JobsForm() {
-  const [done, setDone] = useState(false), s = useSend('/api/inquiries', () => setDone(true));
-  if (done) return <div className="done" role="status"><h3>We have your details</h3><p>Thanks for thinking of the Snug. If it looks like a fit, we&apos;ll be in touch.</p></div>;
+  const [done, setDone] = useState(false), s = useSend('/api/jobs', () => setDone(true));
+  const [file, setFile] = useState<File | null>(null), [bad, setBad] = useState(''), [reading, setReading] = useState(false), pick = useRef<HTMLInputElement>(null);
+  const clear = () => { setFile(null); setBad(''); if (pick.current) pick.current.value = ''; };
+  if (done) return <div className="done" role="status"><h3>We have your details</h3><p>Thanks for thinking of the Snug. If it looks like a fit, we&apos;ll call or email you.</p></div>;
   return (
-    <form className="form" onSubmit={e => { e.preventDefault(); const { role, message, ...v } = vals(e.currentTarget); s.submit({ ...v, kind: 'message', topic: 'Jobs', message: `Interested in: ${role}\n\n${message}` }); }}>
+    <form className="form" onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget); f.delete('resume'); if (file) f.set('resume', file); s.submit(f); }}>
       <div className="two">
         <label>Name<input name="name" autoComplete="name" maxLength={80} required /></label>
         <label>Where would you fit?<select name="role">{['Kitchen', 'Bar', 'Floor and serving', 'Host', 'Anywhere you need me'].map(x => <option key={x}>{x}</option>)}</select></label>
       </div>
       <div className="two">
+        <label>Mobile number<input name="phone" type="tel" autoComplete="tel" required /></label>
         <label>Email<input name="email" type="email" autoComplete="email" required /></label>
-        <label>Mobile number <small>Optional</small><input name="phone" type="tel" autoComplete="tel" /></label>
       </div>
       <label>Tell us about yourself<textarea name="message" rows={5} maxLength={1800} required placeholder="Where you've worked, and the days and hours that suit you" /></label>
+      <div className="resume">
+        <label>Resume <small>Optional</small><input ref={pick} name="resume" type="file" accept={RESUME_ACCEPT} aria-describedby="resume-hint" onChange={async e => {
+          const f = e.target.files?.[0]; setFile(null); setBad(''); if (!f) return;
+          setReading(true);
+          try { setFile(await readyResume(f)); } catch (x) { setBad((x as Error).message); if (pick.current) pick.current.value = ''; }
+          setReading(false);
+        }} /></label>
+        <p id="resume-hint">PDF, Word or a clear photo, up to 4 MB. Only the Snug's team can see it.{file && <> <button type="button" onClick={clear}>Remove it</button></>}</p>
+        {bad && <p className="err" role="alert">{bad}</p>}
+      </div>
       <Trap />
       {s.error && <p className="err" role="alert">{s.error}</p>}
-      <button className="btn main" type="submit" disabled={s.busy}>{s.busy ? 'Sending' : 'Send my details'}</button>
+      <button className="btn main" type="submit" disabled={s.busy || reading}>{s.busy ? 'Sending' : 'Send my application'}</button>
     </form>
   );
 }

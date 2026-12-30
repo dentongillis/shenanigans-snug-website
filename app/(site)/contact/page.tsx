@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { Btn, Kicker, Node, PageHead } from '@/components/bits';
 import { MessageForm, NewsletterForm } from '@/components/forms';
 import { getSettings } from '@/lib/content';
@@ -7,6 +8,7 @@ import { hoursTable } from '@/lib/time';
 export const metadata: Metadata = { title: 'Contact', description: "Hours, location, newsletter and contact details for Shenanigan's Snug in Cave Creek, Arizona." };
 export default async function Contact({ searchParams }: { searchParams: Promise<{ topic?: string }> }) {
   const s = await getSettings(), { topic } = await searchParams;
+  if (topic === 'Jobs') redirect('/jobs#apply'); // Old links
   // Maps gets the street address, or the crossing by its full street names when there is none.
   const place = encodeURIComponent(s.street ? `${s.street}, Cave Creek, AZ ${s.zip}`.trim() : 'N Tatum Blvd & E Dynamite Blvd, Cave Creek, AZ');
   return (
@@ -27,7 +29,7 @@ export default async function Contact({ searchParams }: { searchParams: Promise<
       </section>
       <section className="cream touch">
         <div className="touch-news" id="newsletter" data-rise><img src="/img/badge.webp" alt="" width={150} height={153} loading="lazy" /><Kicker>Newsletter</Kicker><h2>Be the first<br />to know</h2><p>Opening news, live music and the odd bit of craic, straight to your inbox. Want off the list? Just reply and tell us.</p><NewsletterForm source="contact" name /></div>
-        <div id="message" data-rise><Kicker>Say hello</Kicker><h2>Send us a note</h2><p>Questions, band bookings, jobs, lost hats. We read everything.</p><MessageForm topic={topic} key={topic} /></div>
+        <div id="message" data-rise><Kicker>Say hello</Kicker><h2>Send us a note</h2><p>Questions, band bookings, lost hats. We read everything. Looking for work? <a href="/jobs">Apply on our Jobs page</a>.</p><MessageForm topic={topic} key={topic} /></div>
       </section>
     </>
   );

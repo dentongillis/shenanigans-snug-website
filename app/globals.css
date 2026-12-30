@@ -182,3 +182,6 @@ a{color:inherit} button,input,select,textarea{font:inherit;color:inherit} button
 .reach dd+dd.sm:has(br){margin-top:14px}
 /* iPhones and iPads zoom the page when a field's text is under 16px. */
 @media(max-width:1240px){.form input,.form select,.form textarea,.news input,.item .stack input,.cart input,.cart select{font-size:16px}}
+/* resume picker on the jobs form */
+.form .resume input[type=file]{padding:9px 24px 9px 9px;cursor:pointer;color:#4a3d32;overflow:hidden;text-overflow:ellipsis} .form .resume input::file-selector-button{height:40px;margin-right:16px;padding:0 22px;border:0;border-radius:40px;background:var(--green);color:#fff6e8;font:inherit;font-weight:600;cursor:pointer}
+.resume p{margin-top:8px;font-size:.9rem;opacity:.85} .resume p.err{opacity:1} .resume button{background:none;border:0;font:inherit;cursor:pointer;color:inherit;text-decoration:underline;text-underline-offset:4px;padding:10px 6px;font-weight:500}

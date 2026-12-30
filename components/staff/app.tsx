@@ -52,6 +52,7 @@ export function StaffApp() {
     try {
       r = await fetch(`/api/staff/${path}`, { method, headers: { Authorization: `Bearer ${token ?? ''}`, ...(data !== undefined && { 'Content-Type': blob ? data.type : 'application/json' }) }, body: data === undefined ? undefined : blob ? data : JSON.stringify(data) });
     } catch { throw new Error('No connection. Check the internet and try again.'); }
+    if (r.ok && !r.headers.get('content-type')?.includes('json')) return r.blob();
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(j.error || 'That did not work. Try again.'), { status: r.status });
     return j;

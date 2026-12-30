@@ -7,6 +7,7 @@ export const POST = route(async req => {
   if (str(b.website, 100)) return json({ ok: true });
   await limit(req, 'inquiry', 6);
   const party = b.kind === 'party';
+  if (b.topic === 'Jobs') throw new HttpError(422, 'To apply for a job, use the form on our Jobs page.');
   const name = need(b.name, 80, 'Enter your name.'), mail = email(b.email);
   const tel = str(b.phone, 30) ? phone(b.phone) : '';
   let date = '', guests: number | null = null;
@@ -18,7 +19,7 @@ export const POST = route(async req => {
   const message = party ? str(b.message, 2000) : need(b.message, 2000, 'Write a message first.');
   const [row] = await q(`insert into inquiries (kind, name, email, phone, date, guests, message, topic) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id`,
     [party ? 'party' : 'message', name, mail, tel, date, guests, message, str(b.topic, 80)]);
-  await notify(party ? 'party' : 'message', row.id, party ? `Party request from ${name}` : `${b.topic === 'Jobs' ? 'Job application' : 'Message'} from ${name}`,
+  await notify(party ? 'party' : 'message', row.id, party ? `Party request from ${name}` : `Message from ${name}`,
     party ? `${guests} guests, ${fmtDate(date)}` : message.slice(0, 120));
   return json({ ok: true }, 201);
 });

@@ -132,12 +132,27 @@ function ReservationsPanel() {
 }
 
 /* ---------- Parties and messages ---------- */
+/** Opens a PDF or photo in a new tab. Word files are saved instead, since browsers can't show them. */
+function ResumeBtn({ i }: { i: Inquiry }) {
+  const { api, say } = useStaff(), [busy, setBusy] = useState(false), view = !/\.docx?$/.test(i.resume);
+  async function open() {
+    const tab = view ? window.open('', '_blank') : null; // Opened before the wait, or the browser blocks it.
+    setBusy(true);
+    try {
+      const url = URL.createObjectURL(await api<Blob>('GET', `resumes/${i.id}`));
+      if (tab) tab.location.href = url; else { const a = document.createElement('a'); a.href = url; a.download = `${i.name} - ${i.resume}`; a.click(); }
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (e) { tab?.close(); say((e as Error).message, true); }
+    setBusy(false);
+  }
+  return <button type="button" className="sbtn resumebtn" disabled={busy} onClick={open}>{busy ? 'Opening' : view ? 'Open resume' : 'Download resume'}<span>{i.resume}</span></button>;
+}
 export function InquiryRow({ i }: { i: Inquiry }) {
   const { busy, run } = useBusy(), done = i.status === 'handled';
   const subject = i.kind === 'party' ? `Your party at Shenanigan's Snug, ${fmtDate(i.date, true)}` : i.topic === 'Jobs' ? "Working at Shenanigan's Snug" : "Your message to Shenanigan's Snug";
   return (
     <li className={`row s-${i.status}`}>
-      <div className="who"><strong>{i.kind === 'party' ? `${i.name}: party of ${i.guests}, ${fmtDate(i.date, true)}` : `${i.name}: ${i.topic === 'Jobs' ? 'job application' : 'message'}`}</strong><span>{i.email} <Phone p={i.phone} /></span>{i.topic && i.topic !== 'Jobs' && <em>{i.kind === 'party' ? 'Space: ' : 'About: '}{i.topic}</em>}{i.message && <p className="msg">{i.message}</p>}<small>{ago(i.createdAt)}</small></div>
+      <div className="who"><strong>{i.kind === 'party' ? `${i.name}: party of ${i.guests}, ${fmtDate(i.date, true)}` : `${i.name}: ${i.topic === 'Jobs' ? 'job application' : 'message'}`}</strong><span>{i.email} <Phone p={i.phone} /></span>{i.topic && i.topic !== 'Jobs' && <em>{i.kind === 'party' ? 'Space: ' : 'About: '}{i.topic}</em>}{i.message && <p className="msg">{i.message}</p>}{i.resume && <ResumeBtn i={i} />}<small>{ago(i.createdAt)}</small></div>
       <div className="acts"><a className="sbtn main" href={`mailto:${i.email}?subject=${encodeURIComponent(subject)}`}>Reply by email</a>
         <button className="sbtn" disabled={!!busy} onClick={() => run('s', 'PATCH', `inquiries/${i.id}`, { status: done ? 'new' : 'handled' }, done ? 'Moved back to new' : 'Marked as handled')}>{done ? 'Move back to new' : 'Mark handled'}</button></div>
     </li>
