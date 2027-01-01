@@ -4,11 +4,11 @@ import { ALERTS, type AlertKind, CONSENT } from '@/lib/text-format';
 import { useStaff } from './app';
 
 type Mine = { phone: string; kinds: AlertKind[]; quiet: boolean; confirmed: boolean; stopped: string; codeSent: boolean };
-type Status = { on: boolean; from: string; me: Mine | null; people: { name: string; last4: string; kinds: AlertKind[]; confirmed: boolean; stopped: string }[]; problem: string };
+type Status = { on: boolean; from: string; me: Mine | null; people: { name: string; last4: string; kinds: AlertKind[]; confirmed: boolean; stopped: string }[]; problem: string; replies: boolean };
 const KINDS = Object.keys(ALERTS) as AlertKind[], pretty = (p: string) => p.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3');
 
 export function TextAlerts() {
-  const { api, say } = useStaff(), [s, setS] = useState<Status | null>(null), [busy, setBusy] = useState(false), [edit, setEdit] = useState(false), [kinds, setKinds] = useState<AlertKind[]>([]), [phone, setPhone] = useState('');
+  const { api, say, me: who } = useStaff(), [s, setS] = useState<Status | null>(null), [busy, setBusy] = useState(false), [edit, setEdit] = useState(false), [kinds, setKinds] = useState<AlertKind[]>([]), [phone, setPhone] = useState('');
   const take = (r: Status) => { setS(r); setKinds(r.me?.kinds ?? KINDS.filter(k => k !== 'orders')); setPhone(r.me ? pretty(r.me.phone) : ''); };
   useEffect(() => { api<Status>('GET', 'alerts').then(take).catch(e => say(e.message, true)); }, [api, say]);
   if (!s) return null;
@@ -40,6 +40,7 @@ export function TextAlerts() {
           <div className="tools"><button className="sbtn main" disabled={busy}>{busy ? 'Saving' : me ? 'Save' : 'Turn on text alerts'}</button>
             {me && <button type="button" className="sbtn" onClick={() => setEdit(false)}>Go back without saving</button>}{me && <button type="button" className="slink" disabled={busy} onClick={() => go('DELETE', undefined, 'Text alerts are off and your number is removed')}>Turn off and remove my number</button>}</div>
         </form>)}
+      {s.on && !s.replies && who.role === 'owner' && <div className="alert soft" role="status"><p><strong>Guests can&apos;t answer our booking texts yet.</strong> Connect replies, so they can cancel a table by texting C.</p><button type="button" className="sbtn" disabled={busy} onClick={async () => { setBusy(true); try { take(await api<Status>('POST', 'replies', {})); say('Replies are connected'); } catch (e) { say((e as Error).message, true); } setBusy(false); }}>Connect replies</button></div>}
       {s.problem && <div className="alert" role="status">Some texts are waiting: {s.problem}</div>}
       {s.people.length > 0 && <><h3 className="subh">Who gets texts</h3><ul className="rows">{s.people.map((p, i) => <li key={i} className="row"><div className="who"><strong>{p.name}</strong><span>Number ending {p.last4}. {p.stopped ? 'Stopped' : !p.confirmed ? 'Not confirmed yet' : p.kinds.map(k => ALERTS[k].name).join(', ')}</span></div></li>)}</ul></>}
     </section>

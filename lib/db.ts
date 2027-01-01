@@ -71,6 +71,11 @@ create table if not exists texts (
   id serial primary key, user_id text not null, kind text not null, line text not null, due timestamptz not null default now(), tries int not null default 0,
   error text not null default '', sent_at timestamptz, created_at timestamptz not null default now());
 create index if not exists texts_due on texts (due) where sent_at is null;
+alter table reservations add column if not exists texts boolean not null default false;
+create table if not exists guest_texts (
+  id serial primary key, reservation_id int not null references reservations (id) on delete cascade, phone text not null, kind text not null, due timestamptz not null default now(),
+  tries int not null default 0, error text not null default '', sid text not null default '', sent_at timestamptz);
+create index if not exists guest_texts_due on guest_texts (due) where sent_at is null;
 create table if not exists resumes (inquiry_id int primary key references inquiries (id) on delete cascade, mime text not null, bytes bytea not null);
 alter table staff add column if not exists clerk text not null default 'poetic-moccasin-9220.clerk.accounts.dev';
 alter table spaces add column if not exists seat text not null default '';
@@ -111,7 +116,7 @@ const seedEvents = (c: Client) => c.query(`insert into events (date, title, time
 
 /** Marks a run-once update as done. False if it already ran. */
 const first = async (c: Client, name: string) => (await c.query('insert into site_updates (name) values ($1) on conflict do nothing returning name', [name])).rows.length > 0;
-const OPENING = '2026-12-24 opening calendar', SEATS = '2026-12-28 seating', TEAM = '2026-12-29 team without invite codes', RESUMES = '2026-12-29 resumes', TEXTS = '2026-12-30 text alerts';
+const OPENING = '2026-12-24 opening calendar', SEATS = '2026-12-28 seating', TEAM = '2026-12-29 team without invite codes', RESUMES = '2026-12-29 resumes', TEXTS = '2026-12-30 text alerts', GUESTS = '2026-12-31 guest texts';
 /** Runs once. Takes the example line-up off the calendar (kept in events_removed), puts up opening day, and sets when bookings start.
  *  Online ordering used to wait for "Opening soon" to be switched off. Its own switch now decides, so it starts switched off. */
 async function openingCalendar(c: Client) {
@@ -133,7 +138,7 @@ async function prepare(db: Db, exec: (sql: string) => Promise<unknown>) {
   if (url) {
     const { rows } = await db.query(`select to_regclass('public.settings') is not null as ok`);
     if (rows[0].ok && (await db.query('select 1 from settings where id = 1')).rows.length) {
-      const has = async (c: Client) => (await c.query(`select to_regclass('public.site_updates') is not null as ok`)).rows[0].ok && (await c.query('select 1 from site_updates where name = $1', [TEXTS])).rows.length > 0;
+      const has = async (c: Client) => (await c.query(`select to_regclass('public.site_updates') is not null as ok`)).rows[0].ok && (await c.query('select 1 from site_updates where name = $1', [GUESTS])).rows.length > 0;
       if (!(await has(db))) await db.tx(async c => {
         await c.query('select pg_advisory_xact_lock(727274)');
         if (await has(c)) return;
@@ -141,7 +146,7 @@ async function prepare(db: Db, exec: (sql: string) => Promise<unknown>) {
         await seedSpaces(c);
         await openingCalendar(c);
         await nameSeats(c);
-        await first(c, TEAM); await first(c, RESUMES); await first(c, TEXTS);
+        await first(c, TEAM); await first(c, RESUMES); await first(c, TEXTS); await first(c, GUESTS);
       });
       await db.query(`update settings set data = jsonb_set(data, '{popup}', $1::jsonb) where id = 1 and data->'popup'->>'title' = $2 and data->'popup'->>'message' = $3`,
         [JSON.stringify(SEED_SETTINGS.popup), OLD_POPUP.title, OLD_POPUP.message]);
@@ -159,7 +164,7 @@ async function prepare(db: Db, exec: (sql: string) => Promise<unknown>) {
       order by ord`, [JSON.stringify(SEED_MENU)]);
     for (const t of SEED_TYPES) await c.query('insert into event_types (id, name, color) values ($1, $2, $3)', [t.id, t.name, t.color]);
     await seedEvents(c);
-    await first(c, OPENING); await first(c, SEATS); await first(c, TEAM); await first(c, RESUMES); await first(c, TEXTS);
+    await first(c, OPENING); await first(c, SEATS); await first(c, TEAM); await first(c, RESUMES); await first(c, TEXTS); await first(c, GUESTS);
     for (const f of SEED_FLYERS)
       await c.query('insert into flyers (img, title, date, time, end_date, end_time, note) values ($1,$2,$3,$4,$5,$6,$7)',
         [f.img, f.title, f.date, f.time, f.end, f.endTime, f.note]);

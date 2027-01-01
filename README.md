@@ -37,7 +37,7 @@ Without a database, the live site still shows every page, but orders, reservatio
 ## Good to know
 
 - Online ordering has one switch, in Orders and on Today. Pickup and table times never start before the opening day set in Bookings, under Days and rules.
-- **Text alerts** go to staff who sign up in Settings, never to guests. They need `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_PHONE_NUMBER` in Vercel, Production only, and Twilio's approval of the toll-free number. Until then people can sign up, and nothing is sent. Overnight texts wait for a schedule at 8 AM (`vercel.json`).
+- **Texts** go to staff who sign up in Settings, and to guests who tick the box on the booking form (confirmation, reminder, changes). They need `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_PHONE_NUMBER` in Vercel, Production only, and Twilio's approval of the toll-free number. Until then nothing is sent. Reminders and overnight texts go out on an hourly schedule (`vercel.json`). After connecting Twilio, an owner taps "Connect replies" in Settings so guests can answer C to cancel.
 - **Job applications** need a mobile number and can carry a resume (PDF, Word or photo, under 4 MB). The file stays in the database and only signed-in staff can open it. Airtable gets its file name.
 - "Where would you like to sit?" on table bookings comes from the spaces: each bookable space has a seating name (By Bar, By Stage, Outside), edited in Website. The choice shows in Bookings, Today, the iPad view, notifications and Airtable ("Seating").
 - Guests pay at pickup. No card details are collected.

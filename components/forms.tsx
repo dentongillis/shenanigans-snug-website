@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { addDays, azNow, dayBlocked, firstOpen, fmtTime, lastBookable, tableTimes } from '@/lib/time';
 import { RESUME_ACCEPT, RESUME_MAX } from '@/lib/resume';
+import { GUEST_CONSENT } from '@/lib/text-format';
 import type { Rules, Seat } from '@/lib/types';
 
 export async function send(url: string, data: unknown): Promise<any> {
@@ -93,6 +94,7 @@ export function ReserveForm({ rules, today, start, seats }: { rules: Rules; toda
         <label>Mobile number<input name="phone" type="tel" autoComplete="tel" required /></label>
       </div>
       <label>Anything we should know? <small>Optional</small><input name="note" maxLength={400} placeholder="Birthday, high chair, allergies" /></label>
+      <label className="tick"><input name="texts" type="checkbox" /><span>{GUEST_CONSENT} It&apos;s optional. See our <a href="/privacy" target="_blank">Privacy Policy</a> and <a href="/terms" target="_blank">Terms</a>.</span></label>
       <Trap />
       {s.error && <p className="err" role="alert">{s.error}</p>}
       <button className="btn main" type="submit" disabled={s.busy || !times.length}>{s.busy ? 'Sending' : 'Request this table'}</button>

@@ -4,7 +4,7 @@ import { HttpError, body, json, limit, need, newToken, phone, route, str } from 
 import { CLERK_DOMAIN } from '@/lib/clerk-key';
 import { signUps } from '@/lib/clerk-signups';
 import { type AlertKind, e164, isAlert } from '@/lib/text-format';
-import { TEXTS_ON, checkCode, flush, removePerson, savePerson, sendCode, textStatus } from '@/lib/texts';
+import { TEXTS_ON, checkCode, connectReplies, flush, planGuest, removePerson, savePerson, sendCode, textStatus } from '@/lib/texts';
 import { claim, join, requireStaff, session } from '@/lib/staff-auth';
 import { addDays, azNow, isDate, isTime, REPEAT_MAX, repeatDates, toMins, type Every } from '@/lib/time';
 import type { DayHours, DayOff, Popup, Settings } from '@/lib/types';
@@ -26,6 +26,10 @@ async function setStatus(table: 'orders' | 'reservations' | 'inquiries', req: Re
   if (!STATUSES[table].includes(status)) throw new HttpError(422, 'Unknown status.');
   const rows = await q(`update ${table} set status = $1 where id = $2 returning id`, [status, id]);
   if (!rows.length) throw new HttpError(404, 'That entry no longer exists.');
+  if (table === 'reservations' && TEXTS_ON) {
+    await planGuest(id, status).catch(e => console.error('guest text', e)); // Confirming a table never fails because of a text.
+    after(async () => { await new Promise(r => setTimeout(r, 16_000)); await flush(); });
+  }
   // Acting on something counts as having seen its notification.
   await q(`update notifications set read_at = now() where ref_id = $1 and read_at is null and kind in (${NOTICE_KINDS[table].map(k => `'${k}'`).join(',')})`, [id]);
   return feed();
@@ -37,7 +41,8 @@ async function feed() {
     loadSettings(),
     q(`select id, name, phone, pickup, pickup_at as "pickupAt", items, subtotal_cents as "subtotalCents", note, status, created_at as "createdAt"
        from orders where status in ('new','preparing','ready') or created_at > now() - interval '14 days' order by pickup_at, id limit 500`),
-    q(`select id, date, time, guests, name, phone, note, seat, status, source, created_at as "createdAt"
+    q(`select id, date, time, guests, name, phone, note, seat, texts, status, source, created_at as "createdAt",
+       (select jsonb_build_object('kind', g.kind, 'sent', g.sent_at is not null, 'error', g.error) from guest_texts g where g.reservation_id = reservations.id and g.kind <> 'reminder' order by g.id desc limit 1) as told
        from reservations where date >= $1 order by date, time, id limit 500`, [addDays(today, -7)]),
     q(`select id, kind, name, email, phone, date, guests, message, topic, resume, status, created_at as "createdAt" from inquiries order by id desc limit 200`),
     q(`select id, kind, ref_id as "refId", title, body, read_at is not null as read, created_at as "createdAt" from notifications order by id desc limit 40`),
@@ -46,7 +51,7 @@ async function feed() {
     q('select id, name from menu_items where sold_out order by name'),
     loadSpaces(),
   ]);
-  return { settings, orders, reservations, inquiries, notices, unread: unread[0].n, onToday, out, seats: seatsOf(spaces).map(s => s.seat), today, preview: TEMP_DB };
+  return { settings, orders, reservations, inquiries, notices, unread: unread[0].n, onToday, out, seats: seatsOf(spaces).map(s => s.seat), today, texting: TEXTS_ON, preview: TEMP_DB };
 }
 
 const content = async () => ({ spaces: await loadSpaces(), menu: await loadMenu(), events: await loadEvents(), types: await loadTypes(), flyers: await loadFlyers() });
@@ -145,6 +150,12 @@ const H: Record<string, Handler> = {
     const b = await body(req), me = await requireStaff(req);
     if (!('code' in b)) return texted(req, me.userId);
     const bad = await checkCode(me.userId, str(b.code, 12));
+    if (bad) throw new HttpError(422, bad);
+    return alerts(req);
+  },
+  'POST replies': async req => {
+    await requireStaff(req, true);
+    const bad = await connectReplies();
     if (bad) throw new HttpError(422, bad);
     return alerts(req);
   },

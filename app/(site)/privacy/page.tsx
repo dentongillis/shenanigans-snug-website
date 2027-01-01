@@ -21,10 +21,10 @@ export default async function Privacy() {
         <h2>What we use it for</h2>
         <p>To hold your table, make your order, answer you, consider your application and send the newsletter if you signed up for it. We don&apos;t sell personal information, and we don&apos;t run ads or ad tracking on this site.</p>
         <h2>Text messages</h2>
-        <p>The only automatic texts we send go to our own staff, who sign up for them in our staff area. They tell staff about new bookings, messages, applications and orders. If you book a table, someone from the Snug may text you personally about that booking.</p>
-        <p><strong>We do not share, sell or rent mobile numbers, text messaging sign-ups or consent to third parties or affiliates for their own use, including marketing.</strong> Staff can stop alerts at any time by replying STOP, or in their settings.</p>
+        <p>If you book a table and tick the box for texts, we text you about that booking: a confirmation, a reminder and any changes. It&apos;s optional, and we don&apos;t use your number for marketing texts. Our own staff can also sign up for alerts about new bookings, messages, applications and orders. If you book without ticking the box, someone from the Snug may still call or text you personally about your table.</p>
+        <p><strong>We do not share, sell or rent mobile numbers, text messaging sign-ups or consent to third parties or affiliates for their own use, including marketing.</strong> Anyone can stop our texts at any time by replying STOP.</p>
         <h2>Companies that run the site for us</h2>
-        <p>Like most websites, ours runs on services from other companies. They store the site and its database, keep our internal records, handle staff sign-in, show the map on our contact page and deliver our staff texts. They handle information only to provide those services to us. This never includes passing on text messaging sign-ups or consent.</p>
+        <p>Like most websites, ours runs on services from other companies. They store the site and its database, keep our internal records, handle staff sign-in, show the map on our contact page and deliver our texts. They handle information only to provide those services to us. This never includes passing on text messaging sign-ups or consent.</p>
         <h2>On your device</h2>
         <p>Your browser remembers what&apos;s in your order and whether you closed our welcome message. Staff sign-in uses cookies. The map comes from Google, which may set its own, and some photos load from Unsplash, a photo library.</p>
         <h2>How long we keep it, and your choices</h2>

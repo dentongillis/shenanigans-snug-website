@@ -91,3 +91,4 @@
 .resumebtn{margin:12px 0 8px;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;max-width:100%} .resumebtn span{font-weight:400;color:var(--soft);font-size:.9rem;overflow-wrap:anywhere;text-align:left}
 .textalerts{max-width:860px} .textalerts .agree{align-items:flex-start;font-weight:400;line-height:1.55} .textalerts .agree input{margin-top:4px} .textalerts .agree a{text-decoration:underline;text-underline-offset:3px} .textalerts .alert{margin-top:14px} .subh{margin:22px 0 10px;font-size:1rem} .coderow{max-width:420px;margin-top:10px} .textalerts .panelbox>.sbtn{margin-top:12px}
 .textalerts input[type=checkbox]{flex:none;width:22px;height:22px} .coderow .slink{justify-self:start}
+.told{display:block;margin-top:4px;color:#2b6130} .told.bad{color:#a3261c;font-weight:600} .textalerts .alert .sbtn{margin-top:10px}

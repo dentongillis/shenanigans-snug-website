@@ -4,9 +4,9 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "functions": {
-    "app/api/morning-texts/route.ts": { "experimentalTriggers": [{ "type": "schedule/v1beta" }] }
+    "app/api/send-texts/route.ts": { "experimentalTriggers": [{ "type": "schedule/v1beta" }] }
   },
   "schedules": {
-    "morning-texts": { "schedule": "0 8 * * *", "timezone": "America/Phoenix", "function": "api/morning-texts" }
+    "send-texts": { "schedule": "0 8-20 * * *", "timezone": "America/Phoenix", "function": "api/send-texts" }
   }
 }

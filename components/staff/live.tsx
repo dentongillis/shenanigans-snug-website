@@ -95,18 +95,19 @@ export function OrdersPanel() {
 /* ---------- Reservations ---------- */
 const TABLE_LABEL: Record<string, string> = { requested: 'Needs an answer', confirmed: 'Confirmed', seated: 'Seated', declined: 'Declined', cancelled: 'Cancelled', no_show: 'No-show' };
 function TableRow({ r, dated }: { r: Reservation; dated?: boolean }) {
-  const { busy, run } = useBusy(), set = (status: string, done: string) => run(status, 'PATCH', `reservations/${r.id}`, { status }, done);
-  const when = `${fmtDate(r.date, true)} at ${fmtTime(r.time)}`;
+  const { feed } = useStaff(), { busy, run } = useBusy(), set = (status: string, done: string) => run(status, 'PATCH', `reservations/${r.id}`, { status }, done);
+  const when = `${fmtDate(r.date, true)} at ${fmtTime(r.time)}`, auto = feed.texting && r.texts, texting = auto ? ". We're texting them" : '';
+  const told = r.told && (r.told.error ? `Text not delivered. ${r.told.error} Please call them.` : r.told.sent ? `${r.told.kind === 'confirmed' ? 'Confirmation' : r.told.kind === 'declined' ? 'Answer' : 'Cancellation'} texted` : 'Text going out');
   return (
     <li className={`row s-${r.status}`}>
       <div className="when"><b>{fmtTime(r.time)}</b>{dated && <span>{fmtDate(r.date)}</span>}</div>
-      <div className="who"><strong>{r.name}, {r.guests}{r.seat && <i className="seat">{r.seat}</i>}</strong><span><Phone p={r.phone} />{r.source === 'staff' && ' Added by staff'}</span>{r.note && <em>{r.note}</em>}</div>
+      <div className="who"><strong>{r.name}, {r.guests}{r.seat && <i className="seat">{r.seat}</i>}</strong><span><Phone p={r.phone} />{r.source === 'staff' && ' Added by staff'}</span>{r.note && <em>{r.note}</em>}{told ? <small className={`told${r.told!.error ? ' bad' : ''}`}>{told}</small> : r.texts && ['requested', 'confirmed'].includes(r.status) && <small className="told">Wants texts about this booking</small>}</div>
       <span className="tag">{TABLE_LABEL[r.status]}</span>
       <div className="acts">
-        {r.status === 'requested' && <><button className="sbtn main" disabled={!!busy} onClick={() => set('confirmed', `${r.name}'s table is confirmed`)}>Confirm</button><button className="sbtn" disabled={!!busy} onClick={() => set('declined', `${r.name}'s request was declined`)}>Decline</button></>}
+        {r.status === 'requested' && <><button className="sbtn main" disabled={!!busy} onClick={() => set('confirmed', `${r.name}'s table is confirmed${texting}`)}>Confirm</button><button className="sbtn" disabled={!!busy} onClick={() => set('declined', `${r.name}'s request was declined${texting}`)}>Decline</button></>}
         {r.status === 'confirmed' && <><button className="sbtn main" disabled={!!busy} onClick={() => set('seated', `${r.name} is seated`)}>Seat them</button>
-          {r.phone && <a className="sbtn" href={text(r.phone, `Hi ${r.name}, your table for ${r.guests} at Shenanigan's Snug is confirmed for ${when}.${r.seat ? ` Seating request: ${r.seat}.` : ''} We hold it for 15 minutes. See you soon!`)}>Text confirmation</a>}
-          <button className="slink" disabled={!!busy} onClick={() => set('no_show', `${r.name} is marked as a no-show`)}>No-show</button><button className="slink" disabled={!!busy} onClick={() => set('cancelled', `${r.name}'s table was cancelled`)}>Cancel</button></>}
+          {r.phone && (!auto || r.told?.error) && <a className="sbtn" href={text(r.phone, `Hi ${r.name}, your table for ${r.guests} at Shenanigan's Snug is confirmed for ${when}.${r.seat ? ` Seating request: ${r.seat}.` : ''} We hold it for 15 minutes. See you soon!`)}>Text confirmation</a>}
+          <button className="slink" disabled={!!busy} onClick={() => set('no_show', `${r.name} is marked as a no-show`)}>No-show</button><button className="slink" disabled={!!busy} onClick={() => set('cancelled', `${r.name}'s table was cancelled${texting}`)}>Cancel</button></>}
         {['declined', 'cancelled', 'no_show', 'seated'].includes(r.status) && <button className="slink" disabled={!!busy} onClick={() => set('confirmed', `${r.name}'s table is confirmed again`)}>Undo</button>}
       </div>
     </li>

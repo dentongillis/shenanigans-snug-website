@@ -37,6 +37,8 @@ export type Reservation = {
   id: number; date: string; time: string; guests: number; name: string; phone: string; note: string;
   /** Where they asked to sit. Empty means no preference. */
   seat: string;
+  /** They asked for texts about this booking. `told` is the last one about its status. */
+  texts: boolean; told: { kind: string; sent: boolean; error: string } | null;
   status: string; source: string; createdAt: string;
 };
 export type Inquiry = {
