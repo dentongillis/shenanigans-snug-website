@@ -104,7 +104,9 @@ const seedEvents = (c: Client) => c.query(`insert into events (date, title, time
 
 /** Marks a run-once update as done. False if it already ran. */
 const first = async (c: Client, name: string) => (await c.query('insert into site_updates (name) values ($1) on conflict do nothing returning name', [name])).rows.length > 0;
-const OPENING = '2026-12-24 opening calendar', SEATS = '2026-12-28 seating', TEAM = '2026-12-29 team without invite codes', RESUMES = '2026-12-29 resumes';
+const OPENING = '2026-12-24 opening calendar', SEATS = '2026-12-28 seating', TEAM = '2026-12-29 team without invite codes', RESUMES = '2026-12-29 resumes', INSIDE = '2027-01-01 inside or outside';
+/** Every run-once update. A database that is missing any of them gets the ones it lacks. */
+const UPDATES = [OPENING, SEATS, TEAM, RESUMES, INSIDE];
 /** Runs once. Takes the example line-up off the calendar (kept in events_removed), puts up opening day, and sets when bookings start.
  *  Online ordering used to wait for "Opening soon" to be switched off. Its own switch now decides, so it starts switched off. */
 async function openingCalendar(c: Client) {
@@ -122,11 +124,16 @@ async function nameSeats(c: Client) {
   for (const s of SEED_SPACES) if (s.seat) await c.query(`update spaces set seat = $1 where seat = '' and (name = $2 or img = $3)`, [s.seat, s.name, s.img]);
 }
 
+/** Runs once. Guests now choose inside or outside, not a spot. Bookings already made keep what the guest asked for. */
+async function insideOrOutside(c: Client) {
+  if (await first(c, INSIDE)) await c.query(`update spaces set seat = 'Inside' where seat in ('By Bar', 'By Stage')`);
+}
+
 async function prepare(db: Db, exec: (sql: string) => Promise<unknown>) {
   if (url) {
     const { rows } = await db.query(`select to_regclass('public.settings') is not null as ok`);
     if (rows[0].ok && (await db.query('select 1 from settings where id = 1')).rows.length) {
-      const has = async (c: Client) => (await c.query(`select to_regclass('public.site_updates') is not null as ok`)).rows[0].ok && (await c.query('select 1 from site_updates where name = $1', [RESUMES])).rows.length > 0;
+      const has = async (c: Client) => (await c.query(`select to_regclass('public.site_updates') is not null as ok`)).rows[0].ok && (await c.query('select 1 from site_updates where name = any($1)', [UPDATES])).rows.length === UPDATES.length;
       if (!(await has(db))) await db.tx(async c => {
         await c.query('select pg_advisory_xact_lock(727274)');
         if (await has(c)) return;
@@ -134,7 +141,8 @@ async function prepare(db: Db, exec: (sql: string) => Promise<unknown>) {
         await seedSpaces(c);
         await openingCalendar(c);
         await nameSeats(c);
-        await first(c, TEAM); await first(c, RESUMES);
+        await insideOrOutside(c);
+        for (const name of UPDATES) await first(c, name);
       });
       await db.query(`update settings set data = jsonb_set(data, '{popup}', $1::jsonb) where id = 1 and data->'popup'->>'title' = $2 and data->'popup'->>'message' = $3`,
         [JSON.stringify(SEED_SETTINGS.popup), OLD_POPUP.title, OLD_POPUP.message]);
@@ -152,7 +160,7 @@ async function prepare(db: Db, exec: (sql: string) => Promise<unknown>) {
       order by ord`, [JSON.stringify(SEED_MENU)]);
     for (const t of SEED_TYPES) await c.query('insert into event_types (id, name, color) values ($1, $2, $3)', [t.id, t.name, t.color]);
     await seedEvents(c);
-    await first(c, OPENING); await first(c, SEATS); await first(c, TEAM); await first(c, RESUMES);
+    for (const name of UPDATES) await first(c, name);
     for (const f of SEED_FLYERS)
       await c.query('insert into flyers (img, title, date, time, end_date, end_time, note) values ($1,$2,$3,$4,$5,$6,$7)',
         [f.img, f.title, f.date, f.time, f.end, f.endTime, f.note]);

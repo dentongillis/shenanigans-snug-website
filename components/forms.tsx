@@ -87,7 +87,7 @@ export function ReserveForm({ rules, today, start, seats }: { rules: Rules; toda
         {times.map(t => <option key={t} value={t}>{fmtTime(t)}</option>)}{!times.length && <option value="">No tables that day</option>}</select></label>
       {why && <p className="err" role="status">{why}</p>}
       {seats.length > 0 && <label>Where would you like to sit? <small>Optional</small><select name="seat" defaultValue={seats.find(x => x.spaces.includes(start.space ?? ''))?.seat ?? ''}>
-        <option value="">No preference</option>{seats.map(x => <option key={x.seat} value={x.seat}>{x.seat} ({x.spaces.join(', ')})</option>)}</select></label>}
+        <option value="">No preference</option>{seats.map(x => <option key={x.seat} value={x.seat}>{x.seat}</option>)}</select></label>}
       <div className="two">
         <label>Name<input name="name" autoComplete="name" maxLength={80} required /></label>
         <label>Mobile number<input name="phone" type="tel" autoComplete="tel" required /></label>
