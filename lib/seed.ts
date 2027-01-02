@@ -25,9 +25,9 @@ export const SEED_TYPES: EventType[] = [
   { id: 'sport', name: 'Game day', color: '#b9f27c' }, { id: 'special', name: 'Special event', color: '#ff7a8a' },
 ];
 export const SEED_SPACES: Space[] = [
-  { id: 1, name: 'The Pitch & Pint', bookable: true, seat: 'By Bar', img: '/img/space-pitch.webp', best: 'Catching the game with a pint in hand.', blurb: 'Our main bar and gathering place, serving Irish beers on tap, a full line of Irish whiskey and your favorite pub fare.' },
+  { id: 1, name: 'The Pitch & Pint', bookable: true, seat: 'Inside', img: '/img/space-pitch.webp', best: 'Catching the game with a pint in hand.', blurb: 'Our main bar and gathering place, serving Irish beers on tap, a full line of Irish whiskey and your favorite pub fare.' },
   { id: 2, name: 'The Blarney', bookable: false, seat: '', img: '/img/space-blarney.webp', best: 'A slow weekend morning with the whole crew.', blurb: 'Our signature Bloody Mary bar, featuring classic, spicy, loaded and Irish-style creations.' },
-  { id: 3, name: 'The Shamrock Stage', bookable: true, seat: 'By Stage', img: '/img/space-stage.webp', best: 'Live music nights and private events.', blurb: 'The heart of our live entertainment, featuring local bands, Irish music and special events.' },
+  { id: 3, name: 'The Shamrock Stage', bookable: true, seat: 'Inside', img: '/img/space-stage.webp', best: 'Live music nights and private events.', blurb: 'The heart of our live entertainment, featuring local bands, Irish music and special events.' },
   { id: 4, name: 'The Paddy Patio', bookable: true, seat: 'Outside', img: '/img/space-patio.webp', best: 'Long lunches and watch parties in the fresh air.', blurb: 'Our outdoor patio, the perfect spot to enjoy great food, cold drinks and live sports in a relaxed, Irish atmosphere.' },
 ];
 export const SEED_FLYERS: Flyer[] = [{
